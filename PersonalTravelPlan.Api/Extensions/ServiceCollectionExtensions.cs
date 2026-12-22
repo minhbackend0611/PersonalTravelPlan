@@ -1,0 +1,103 @@
+﻿using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
+using PersonalTravelPlan.Api.ExceptionHandling;
+using PersonalTravelPlan.Api.Localization;
+using PersonalTravelPlan.Business.Abstractions;
+using PersonalTravelPlan.Business.Services;
+using PersonalTravelPlan.Data;
+using PersonalTravelPlan.Data.Abstractions;
+using PersonalTravelPlan.Data.Repositories;
+
+namespace PersonalTravelPlan.Api.Extensions {
+    public static class ServiceCollectionExtensions {
+        public static IServiceCollection AddPersonalTravelPlanServices(
+            this IServiceCollection services,
+            IConfiguration configuration) {
+
+            string connectionString = configuration
+                .GetConnectionString("PersonalTravelPlan")
+                ?? throw new InvalidOperationException(
+                    "Connection string 'PersonalTravelPlan' is missing.");
+
+            services.AddDbContext<AppDbContext>(options => {
+                options.UseSqlServer(connectionString);
+            });
+
+            services.AddScoped<IUnitOfWork>(provider =>
+                provider.GetRequiredService<AppDbContext>());
+
+            services.AddScoped<IJourneyRepository, JourneyRepository>();
+
+            services.AddScoped<IJourneyService, JourneyService>();
+
+            services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
+            services.AddScoped<IReferenceDataService, ReferenceDataService>();
+
+            return services;
+        }
+
+        public static IServiceCollection AddPersonalTravelPlanLocalization(
+            this IServiceCollection services) {
+            services.AddLocalization(options => {
+                options.ResourcesPath = "Resources";
+            });
+
+            services.Configure<RequestLocalizationOptions>(options => {
+                options.SetDefaultCulture("en")
+                    .AddSupportedCultures("en", "fr")
+                    .AddSupportedUICultures("en", "fr");
+                options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+            });
+
+            return services;
+        }
+
+        public static IServiceCollection AddPersonalTravelPlanControllers(
+            this IServiceCollection services) {
+            services.AddControllers()
+                .AddDataAnnotationsLocalization(options => {
+                    options.DataAnnotationLocalizerProvider = (_, factory) =>
+                        factory.Create(typeof(ApiMessages));
+                })
+                .AddJsonOptions(options => {
+                    options.AllowInputFormatterExceptionMessages = false;
+                })
+                .ConfigureApiBehaviorOptions(options => {
+                    var defaultResponseFactory = options.InvalidModelStateResponseFactory;
+                    options.InvalidModelStateResponseFactory = context => {
+                        ApiErrorResponses.LocalizeInputErrors(context);
+                        return defaultResponseFactory(context);
+                    };
+                });
+
+            services.AddOptions<MvcOptions>()
+                .Configure<IStringLocalizer<ApiMessages>>((options, messages) => {
+                    options.ModelBindingMessageProvider
+                        .SetMissingRequestBodyRequiredValueAccessor(() => messages["RequestBodyRequired"]);
+                });
+
+            return services;
+        }
+
+        public static IServiceCollection AddPersonalTravelPlanErrorHandling(
+            this IServiceCollection services) {
+            services.AddExceptionHandler<JourneyListQueryExceptionHandler>();
+            services.AddExceptionHandler<JourneyValidationExceptionHandler>();
+            services.AddExceptionHandler<JourneyNotFoundExceptionHandler>();
+            services.AddExceptionHandler<JourneyVersionMismatchExceptionHandler>();
+            services.AddExceptionHandler<CountryNotFoundExceptionHandler>();
+            services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
+
+            // This handler matches every exception type, so it must be registered last.
+            services.AddExceptionHandler<UnexpectedExceptionHandler>();
+
+            services.AddProblemDetails(options => {
+                options.CustomizeProblemDetails = ApiErrorResponses.LocalizeProblemDetails;
+            });
+
+            return services;
+        }
+    }
+}

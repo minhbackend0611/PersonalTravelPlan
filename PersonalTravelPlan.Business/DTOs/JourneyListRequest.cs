@@ -1,0 +1,80 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace PersonalTravelPlan.Business.DTOs;
+
+public sealed class JourneyListRequest {
+    private const int MAX_SEARCH_LENGTH = 2000;
+    private const string MAXIMUM_LENGTH = "MaximumLength";
+
+    [Display(Name = nameof(Search))]
+    [StringLength(MAX_SEARCH_LENGTH, ErrorMessage = MAXIMUM_LENGTH)]
+    public string? Search {
+        get;
+        set;
+    }
+
+    public int? CountryId {
+        get;
+        set;
+    }
+
+    public int? CurrencyId {
+        get;
+        set;
+    }
+
+    public decimal? AmountFrom {
+        get;
+        set;
+    }
+
+    public decimal? AmountTo {
+        get;
+        set;
+    }
+
+    public DateOnly? StartDateFrom {
+        get;
+        set;
+    }
+
+    public DateOnly? StartDateTo {
+        get;
+        set;
+    }
+
+    public DateOnly? EndDateFrom {
+        get;
+        set;
+    }
+
+    public DateOnly? EndDateTo {
+        get;
+        set;
+    }
+
+    public string? Status {
+        get;
+        set;
+    }
+
+    public string SortBy {
+        get;
+        set;
+    } = "startDate";
+
+    public string SortDirection {
+        get;
+        set;
+    } = "asc";
+
+    public int Page {
+        get;
+        set;
+    } = 1;
+
+    public int PageSize {
+        get;
+        set;
+    } = 5;
+}

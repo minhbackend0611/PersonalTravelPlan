@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PersonalTravelPlan.Api/PersonalTravelPlan.Api.csproj" />
+  <Project Path="PersonalTravelPlan.Business/PersonalTravelPlan.Business.csproj" Id="9f5d3a02-07da-466e-b537-75e81c629204" />
+  <Project Path="PersonalTravelPlan.Data/PersonalTravelPlan.Data.csproj" Id="1d0f208b-db6f-499a-8252-4e2fbe7b6393" />
+</Solution>

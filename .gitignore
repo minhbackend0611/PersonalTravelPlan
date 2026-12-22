@@ -1,0 +1,71 @@
+# Mentor materials
+/FinalProject/
+
+# .NET and Visual Studio
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+*.userprefs
+*.pubxml
+*.pubxml.user
+
+# Local configuration and credentials
+appsettings*.json
+!appsettings.example.json
+**/Properties/launchSettings.json
+http-client.env.json
+http-client.private.env.json
+.env
+.env.*
+*.local
+*.local.*
+secrets/
+credentials/
+*secrets*.json
+*credentials*.json
+.netrc
+.npmrc
+NuGet.Config
+.codex/
+.agents/
+.aws/
+.azure/
+.ssh/
+.gnupg/
+
+# Certificates, private keys, and key stores
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.ppk
+
+# Logs, local databases, and dumps
+*.log
+*.mdf
+*.ldf
+*.ndf
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.trn
+*.dump
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

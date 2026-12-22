@@ -1,0 +1,410 @@
+@BaseUrl = https://localhost:7094
+@JourneyId = 1
+@MissingId = 2147483647
+
+# IDs from SeedReferenceData.
+@VietnamId = 1
+@FranceId = 3
+@VndId = 1
+@VietnamPlaceId = 1
+@SecondVietnamPlaceId = 2
+@FrancePlaceId = 6
+
+### List countries (200)
+# Expect an array of id, code, and name, ordered by name.
+GET {{BaseUrl}}/api/countries
+Accept: application/json
+
+### List places for Vietnam (200)
+# Expect only places belonging to Vietnam.
+# For an existing country with no places, substitute its ID and expect [].
+GET {{BaseUrl}}/api/countries/{{VietnamId}}/places
+Accept: application/json
+
+### List places for France (200)
+# With the seed data, expect Paris.
+GET {{BaseUrl}}/api/countries/{{FranceId}}/places
+Accept: application/json
+
+### List places for a missing country (404)
+# Expect ProblemDetails with an English title and detail.
+GET {{BaseUrl}}/api/countries/{{MissingId}}/places
+Accept: application/problem+json
+Accept-Language: en
+
+### List places with a non-integer country ID (404)
+# The route constraint rejects the URL before the controller runs.
+GET {{BaseUrl}}/api/countries/abc/places
+
+### List currencies (200)
+# Expect an array of id, code, and name, ordered by name.
+GET {{BaseUrl}}/api/currencies
+Accept: application/json
+
+### Count journeys (200)
+# Run again after a successful Create and compare totalCount.
+GET {{BaseUrl}}/api/journeys/count
+Accept: application/json
+
+### List journeys with default sorting and pagination (200)
+# Expect up to 5 items sorted by startDate ascending, then by id. Also check totalCount and totalPages.
+GET {{BaseUrl}}/api/journeys
+Accept: application/json
+
+### Search journey names and descriptions (200)
+# Run the successful Create example first for a matching "Vietnam Summer Trip".
+# The keyword may match either the name or the description.
+GET {{BaseUrl}}/api/journeys?search=Summer%20Trip
+Accept: application/json
+
+### Filter journeys by status, country, and currency (200)
+# Each returned row must match all three filters.
+GET {{BaseUrl}}/api/journeys?status=Planning&countryId={{VietnamId}}&currencyId={{VndId}}
+Accept: application/json
+
+### Filter journeys by start date, end date, and amount ranges (200)
+# Each range includes both bounds. The successful Create example matches all three ranges.
+GET {{BaseUrl}}/api/journeys?startDateFrom=2027-06-01&startDateTo=2027-06-05&endDateFrom=2027-06-07&endDateTo=2027-06-30&amountFrom=1000000&amountTo=3000000
+Accept: application/json
+
+### Combine search, filters, and descending sorting (200)
+# Supported sortBy values are name, description, country, startDate, endDate, currency, amount, and status.
+GET {{BaseUrl}}/api/journeys?search=Vietnam&countryId={{VietnamId}}&amountFrom=1000000&sortBy=amount&sortDirection=desc
+Accept: application/json
+
+### List the first page with two items (200)
+# Compare ids and paging metadata with the next request.
+GET {{BaseUrl}}/api/journeys?page=1&pageSize=2
+Accept: application/json
+
+### List the second page with two items (200)
+# With at least three journeys, expect different ids from page 1 and the same totalCount.
+GET {{BaseUrl}}/api/journeys?page=2&pageSize=2
+Accept: application/json
+
+### List journeys with no matching country (200)
+# Expect items: [], totalCount: 0, and totalPages: 0.
+GET {{BaseUrl}}/api/journeys?countryId={{MissingId}}
+Accept: application/json
+
+### Request a page beyond the last page (200)
+# Expect items: [] with totalCount and totalPages for all matching journeys.
+GET {{BaseUrl}}/api/journeys?page=2147483647&pageSize=100
+Accept: application/json
+
+### List with invalid pagination, status, and sorting options (400)
+# Expect field errors for Page, PageSize, Status, SortBy, and SortDirection.
+GET {{BaseUrl}}/api/journeys?page=0&pageSize=101&status=Unknown&sortBy=id&sortDirection=up
+Accept: application/problem+json
+
+### List with reversed filter bounds (400)
+# Expect errors for AmountTo, StartDateTo, and EndDateTo.
+GET {{BaseUrl}}/api/journeys?amountFrom=3000&amountTo=1000&startDateFrom=2027-06-10&startDateTo=2027-06-01&endDateFrom=2027-07-10&endDateTo=2027-07-01
+Accept: application/problem+json
+Accept-Language: fr
+
+### List with an invalid date format (400)
+# MVC model binding rejects this query before the controller runs.
+GET {{BaseUrl}}/api/journeys?startDateFrom=not-a-date
+Accept: application/problem+json
+
+### Get an existing journey (200)
+# Set @JourneyId to an existing ID. Expect details and an ETag header.
+GET {{BaseUrl}}/api/journeys/{{JourneyId}}
+Accept: application/json
+
+### Get a missing journey (404)
+# Expect ProblemDetails from JourneyNotFoundExceptionHandler.
+GET {{BaseUrl}}/api/journeys/{{MissingId}}
+Accept: application/problem+json
+
+### Get a journey with a non-integer ID (404)
+# The route constraint rejects the URL before the controller runs.
+GET {{BaseUrl}}/api/journeys/abc
+
+### POST to the journey details URL (405)
+# The details route accepts GET and PUT. Creation uses POST /api/journeys.
+POST {{BaseUrl}}/api/journeys/{{JourneyId}}
+Accept: application/problem+json
+
+### Create a journey with default status and duration (201)
+# WRITES DATA. Expect Planning, 3 days, 2 nights, and distinct Place IDs.
+# Check the Location and ETag response headers.
+# @name createJourney
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "Vietnam Summer Trip",
+    "description": "Check default status, default duration, and duplicate Place IDs.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "endDate": "2027-06-07",
+    "currencyId": {{VndId}},
+    "amount": 3000000,
+    "placeIds": [{{VietnamPlaceId}}, {{SecondVietnamPlaceId}}, {{VietnamPlaceId}}]
+}
+
+### Follow the Location from Create (200)
+# Run createJourney above first. Expect the created Journey and the same ETag.
+GET {{createJourney.response.headers.Location}}
+Accept: application/json
+
+### Create a journey with a manual duration and no end date (201)
+# WRITES DATA. Expect 2 days, 1 night, null endDate, and an empty placeIds array.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "France Weekend",
+    "description": "Check a manual duration without optional reference data.",
+    "countryId": {{FranceId}},
+    "startDate": "2027-07-10",
+    "durationDays": 2,
+    "durationNights": 1
+}
+
+### Create with no body and no Content-Type (415)
+# No input formatter matches this request. Expect Unsupported Media Type.
+POST {{BaseUrl}}/api/journeys
+Content-Length: 0
+Accept: application/problem+json
+
+### Create with JSON null to test the required body (400)
+# The JSON formatter reads null as no model. Expect errors[""] with the French required-body message.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+Accept-Language: en
+
+null
+
+### Create with an unsupported media type (415)
+# Expect ProblemDetails for an unsupported Content-Type.
+POST {{BaseUrl}}/api/journeys
+Content-Type: text/plain
+Accept: application/problem+json
+
+not-json
+
+### Create with missing required fields (400)
+# Expect errors for Name, Description, CountryId, and StartDate.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{}
+
+### Create with malformed JSON (400)
+# This body is intentionally incomplete. Expect a model binding error.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{"name":
+
+### Create with an invalid date format (400)
+# Expect a model binding error for $.startDate, localized to French.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+Accept-Language: fr
+
+{
+    "name": "Journey validation test",
+    "description": "Check the JSON date format.",
+    "countryId": {{VietnamId}},
+    "startDate": "not-a-date"
+}
+
+### Create with an out-of-range country ID (400)
+# CountryId must be positive. Data Annotations reject zero before the service runs.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check the CountryId range.",
+    "countryId": 0,
+    "startDate": "2027-06-05"
+}
+
+### Create with an invalid date range and amount (422)
+# Expect errors for EndDate and Amount in the same French response.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+Accept-Language: fr
+
+{
+    "name": "Journey validation test",
+    "description": "Check two business errors in one response.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "endDate": "2027-06-05",
+    "amount": 12.345
+}
+
+### Create with an invalid status (422)
+# Status accepts enum names. The string "1" is rejected.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check a numeric status string.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "status": "1"
+}
+
+### Create with an incomplete duration (422)
+# Supplying durationDays also requires durationNights.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check a missing durationNights value.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "durationDays": 2
+}
+
+### Create with a duration longer than the date range (422)
+# The inclusive date range is 3 days. Expect an error for DurationDays.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check the upper limit on duration.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "endDate": "2027-06-07",
+    "durationDays": 4,
+    "durationNights": 3
+}
+
+### Create with inconsistent days and nights (422)
+# The duration values differ by more than one. Expect both duration fields to be invalid.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check the difference between days and nights.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "durationDays": 3,
+    "durationNights": 1
+}
+
+### Create with missing country and currency references (422)
+# Expect CountryId and CurrencyId errors in the same response.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check references that do not exist.",
+    "countryId": {{MissingId}},
+    "startDate": "2027-06-05",
+    "currencyId": {{MissingId}}
+}
+
+### Create with a place from another country (422)
+# Paris belongs to France. Expect an error for PlaceIds when the country is Vietnam.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check that the selected place belongs to the selected country.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "placeIds": [{{VietnamPlaceId}}, {{FrancePlaceId}}]
+}
+
+### Create with a missing place (422)
+# Expect an error for PlaceIds when a Place ID does not exist.
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "name": "Journey validation test",
+    "description": "Check a Place ID that does not exist.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "placeIds": [{{VietnamPlaceId}}, {{MissingId}}]
+}
+
+### Read the newly created journey before editing (200)
+# Run "Create a journey with default status and duration" first.
+# @name journeyBeforeUpdate
+GET {{createJourney.response.headers.Location}}
+Accept: application/json
+
+### Update the newly created journey (200)
+# WRITES DATA. Run the named read first. Expect InProgress, one Place, and a new ETag.
+PUT {{createJourney.response.headers.Location}}
+Content-Type: application/json
+Accept: application/json
+If-Match: {{journeyBeforeUpdate.response.headers.ETag}}
+
+{
+    "name": "Vietnam Summer Trip - Updated",
+    "description": "Check status and place changes.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "endDate": "2027-06-07",
+    "currencyId": {{VndId}},
+    "amount": 3000000,
+    "status": "InProgress",
+    "placeIds": [{{SecondVietnamPlaceId}}]
+}
+
+### Retry the update with the old ETag (412)
+# Run after the successful PUT without rerunning the named read. The saved name should stay unchanged.
+PUT {{createJourney.response.headers.Location}}
+Content-Type: application/json
+Accept: application/problem+json
+If-Match: {{journeyBeforeUpdate.response.headers.ETag}}
+
+{
+    "name": "Stale change that should be rejected",
+    "description": "Check that an old ETag cannot overwrite a newer version.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "status": "Planning"
+}
+
+### Update without If-Match (428)
+# Send a valid body without the header to reach the precondition check.
+PUT {{createJourney.response.headers.Location}}
+Content-Type: application/json
+Accept: application/problem+json
+Accept-Language: en
+
+{
+    "name": "Update precondition test",
+    "description": "Check the missing If-Match response.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "status": "Planning"
+}
+
+### Verify the persisted update (200)
+# Expect the updated name, status, and place. The ETag should match the successful PUT.
+GET {{createJourney.response.headers.Location}}
+Accept: application/json

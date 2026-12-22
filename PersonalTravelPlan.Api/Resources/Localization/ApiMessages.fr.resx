@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BadRequest" xml:space="preserve">
+    <value>Requête incorrecte</value>
+  </data>
+  <data name="ValidationFailed" xml:space="preserve">
+    <value>Un ou plusieurs champs sont invalides.</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Ressource introuvable</value>
+  </data>
+  <data name="UnsupportedMediaType" xml:space="preserve">
+    <value>Type de contenu non pris en charge</value>
+  </data>
+  <data name="JourneyVersionMismatch" xml:space="preserve">
+    <value>La version du voyage ne correspond pas. Rechargez le voyage avant d’enregistrer les modifications.</value>
+  </data>
+  <data name="PreconditionRequired" xml:space="preserve">
+    <value>Une condition préalable est requise.</value>
+  </data>
+  <data name="JourneyIfMatchRequired" xml:space="preserve">
+    <value>Envoyez l’ETag du voyage dans l’en-tête If-Match.</value>
+  </data>
+  <data name="InternalServerError" xml:space="preserve">
+    <value>Erreur interne du serveur</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Un problème inattendu est survenu. Veuillez contacter l’administrateur.</value>
+  </data>
+  <data name="RequestBodyRequired" xml:space="preserve">
+    <value>Le corps de la requête est obligatoire.</value>
+  </data>
+  <data name="InvalidInputValue" xml:space="preserve">
+    <value>La valeur saisie ou son format est invalide.</value>
+  </data>
+  <data name="RequiredField" xml:space="preserve">
+    <value>{0} est obligatoire.</value>
+  </data>
+  <data name="MaximumLength" xml:space="preserve">
+    <value>{0} doit contenir au maximum {1} caractères.</value>
+  </data>
+  <data name="ValueOutOfRange" xml:space="preserve">
+    <value>{0} doit être compris entre {1} et {2}.</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="CountryId" xml:space="preserve">
+    <value>Pays</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Date de début</value>
+  </data>
+  <data name="CurrencyId" xml:space="preserve">
+    <value>Devise</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="PlaceIds" xml:space="preserve">
+    <value>Lieux</value>
+  </data>
+  <data name="BusinessRuleViolation" xml:space="preserve">
+    <value>La requête ne respecte pas une règle métier.</value>
+  </data>
+  <data name="MissingRequiredFields" xml:space="preserve">
+    <value>Veuillez remplir tous les champs obligatoires.</value>
+  </data>
+  <data name="CountryNotFound" xml:space="preserve">
+    <value>Le pays sélectionné n’existe pas.</value>
+  </data>
+  <data name="CurrencyNotFound" xml:space="preserve">
+    <value>La devise sélectionnée n’existe pas.</value>
+  </data>
+  <data name="InvalidJourneyPlaces" xml:space="preserve">
+    <value>Tous les lieux sélectionnés doivent appartenir au pays sélectionné.</value>
+  </data>
+  <data name="InvalidDateRange" xml:space="preserve">
+    <value>La date de fin doit être postérieure à la date de début.</value>
+  </data>
+  <data name="InvalidDuration" xml:space="preserve">
+    <value>Renseignez le nombre de jours et de nuits avec des valeurs supérieures à zéro. Leur écart ne doit pas dépasser un et, si les deux dates sont renseignées, aucun des deux nombres ne doit dépasser la durée comprise entre ces dates, bornes incluses.</value>
+  </data>
+  <data name="InvalidJourneyStatus" xml:space="preserve">
+    <value>Le statut doit être Planning, InProgress ou Finished.</value>
+  </data>
+  <data name="InvalidAmount" xml:space="preserve">
+    <value>Le montant peut comporter au maximum 16 chiffres avant la virgule et 2 après.</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Recherche</value>
+  </data>
+  <data name="InvalidPageNumber" xml:space="preserve">
+    <value>Le numéro de page doit être supérieur ou égal à 1.</value>
+  </data>
+  <data name="InvalidPageSize" xml:space="preserve">
+    <value>Le nombre d’éléments par page doit être compris entre 1 et 100.</value>
+  </data>
+  <data name="InvalidJourneySortField" xml:space="preserve">
+    <value>Triez par name, description, country, startDate, endDate, currency, amount ou status.</value>
+  </data>
+  <data name="InvalidSortDirection" xml:space="preserve">
+    <value>Le sens du tri doit être asc ou desc.</value>
+  </data>
+  <data name="InvalidFilterRange" xml:space="preserve">
+    <value>La borne supérieure doit être supérieure ou égale à la borne inférieure.</value>
+  </data>
+</root>

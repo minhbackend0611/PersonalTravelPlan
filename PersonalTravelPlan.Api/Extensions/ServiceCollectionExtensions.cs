@@ -34,7 +34,10 @@ namespace PersonalTravelPlan.Api.Extensions {
             services.AddScoped<IJourneyService, JourneyService>();
 
             services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
-            services.AddAutoMapper(options => options.AddProfile<ReferenceDataMappingProfile>());
+            services.AddAutoMapper(options => {
+                options.AddProfile<ReferenceDataMappingProfile>();
+                options.AddProfile<JourneyMappingProfile>();
+            });
             services.AddScoped<IReferenceDataService, ReferenceDataService>();
 
             return services;

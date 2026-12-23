@@ -1,0 +1,142 @@
+using PersonalTravelPlan.Business.DTOs;
+using PersonalTravelPlan.Business.Exceptions;
+using PersonalTravelPlan.Data.Abstractions;
+using PersonalTravelPlan.Data.Enums;
+
+namespace PersonalTravelPlan.Business.Validation;
+
+public sealed class JourneyWriteValidator {
+    private const string INVALID_DURATION = "InvalidDuration";
+
+    private readonly IReferenceDataRepository m_referenceDataRepository;
+
+    public JourneyWriteValidator(IReferenceDataRepository referenceDataRepository) {
+        m_referenceDataRepository = referenceDataRepository;
+    }
+
+    internal async Task<(int CountryId, DateOnly StartDate, JourneyStatus Status,
+        int? Days, int? Nights, HashSet<int> PlaceIds)> ValidateAsync(
+        JourneyWriteRequest request,
+        CancellationToken cancellationToken) {
+        var errors = new Dictionary<string, string>();
+
+        if (request.CountryId is not int countryId || request.StartDate is not DateOnly startDate) {
+            if (!request.CountryId.HasValue) {
+                errors.Add(nameof(request.CountryId), "MissingRequiredFields");
+            }
+
+            if (!request.StartDate.HasValue) {
+                errors.Add(nameof(request.StartDate), "MissingRequiredFields");
+            }
+
+            throw new JourneyValidationException(errors);
+        }
+
+        if (!JourneyValidationRules.TryResolveEnum(request.Status, out JourneyStatus status)) {
+            errors.Add(nameof(request.Status), "InvalidJourneyStatus");
+        }
+
+        var (days, nights) = ResolveDuration(
+            startDate,
+            request.EndDate,
+            request.DurationDays,
+            request.DurationNights,
+            errors);
+
+        if (request.Amount is decimal amount && !JourneyValidationRules.IsValidAmount(amount)) {
+            errors.Add(nameof(request.Amount), "InvalidAmount");
+        }
+
+        if (errors.Count > 0) {
+            throw new JourneyValidationException(errors);
+        }
+
+        var newPlaceIds = request.PlaceIds.ToHashSet();
+        await ValidateReferencesAsync(
+            countryId,
+            request.CurrencyId,
+            newPlaceIds.ToArray(),
+            errors,
+            cancellationToken);
+
+        if (errors.Count > 0) {
+            throw new JourneyValidationException(errors);
+        }
+
+        return (countryId, startDate, status, days, nights, newPlaceIds);
+    }
+
+    private async Task ValidateReferencesAsync(
+        int countryId,
+        int? currencyId,
+        int[] placeIds,
+        Dictionary<string, string> errors,
+        CancellationToken cancellationToken) {
+        bool countryExists = await m_referenceDataRepository
+            .CountryExistsAsync(countryId, cancellationToken);
+
+        if (!countryExists) {
+            errors.Add(nameof(JourneyWriteRequest.CountryId), "CountryNotFound");
+        }
+
+        if (currencyId.HasValue) {
+            bool currencyExists = await m_referenceDataRepository
+                .CurrencyExistsAsync(
+                    currencyId.Value,
+                    cancellationToken);
+
+            if (!currencyExists) {
+                errors.Add(nameof(JourneyWriteRequest.CurrencyId), "CurrencyNotFound");
+            }
+        }
+
+        if (countryExists && placeIds.Length > 0) {
+            int count = await m_referenceDataRepository
+                .CountPlacesInCountryAsync(
+                    countryId,
+                    placeIds,
+                    cancellationToken);
+
+            if (count != placeIds.Length) {
+                errors.Add(nameof(JourneyWriteRequest.PlaceIds), "InvalidJourneyPlaces");
+            }
+        }
+    }
+
+    private static (int? Days, int? Nights) ResolveDuration(
+        DateOnly startDate,
+        DateOnly? endDate,
+        int? days,
+        int? nights,
+        Dictionary<string, string> errors) {
+        int? dateDifference = endDate?.DayNumber - startDate.DayNumber;
+
+        if (dateDifference <= 0) {
+            errors.Add(nameof(JourneyWriteRequest.EndDate), "InvalidDateRange");
+            dateDifference = null;
+        }
+
+        if (days == null && nights == null) {
+            return dateDifference.HasValue
+                ? (dateDifference.Value + 1, dateDifference.Value)
+                : (null, null);
+        }
+
+        int? maximumDuration = dateDifference + 1;
+
+        if (days is null or <= 0 || days > maximumDuration) {
+            errors.Add(nameof(JourneyWriteRequest.DurationDays), INVALID_DURATION);
+        }
+
+        if (nights is null or <= 0 || nights > maximumDuration) {
+            errors.Add(nameof(JourneyWriteRequest.DurationNights), INVALID_DURATION);
+        }
+
+        if (days is > 0 && nights is > 0 && Math.Abs((long)days.Value - nights.Value) > 1) {
+            errors.TryAdd(nameof(JourneyWriteRequest.DurationDays), INVALID_DURATION);
+            errors.TryAdd(nameof(JourneyWriteRequest.DurationNights), INVALID_DURATION);
+        }
+
+        return (days, nights);
+    }
+}

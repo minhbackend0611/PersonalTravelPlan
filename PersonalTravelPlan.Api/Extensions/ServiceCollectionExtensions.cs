@@ -7,6 +7,7 @@ using PersonalTravelPlan.Api.Localization;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.Mappings;
 using PersonalTravelPlan.Business.Services;
+using PersonalTravelPlan.Business.Validation;
 using PersonalTravelPlan.Data;
 using PersonalTravelPlan.Data.Abstractions;
 using PersonalTravelPlan.Data.Repositories;
@@ -32,6 +33,7 @@ namespace PersonalTravelPlan.Api.Extensions {
             services.AddScoped<IJourneyRepository, JourneyRepository>();
 
             services.AddScoped<IJourneyService, JourneyService>();
+            services.AddScoped<JourneyWriteValidator>();
 
             services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
             services.AddAutoMapper(options => {

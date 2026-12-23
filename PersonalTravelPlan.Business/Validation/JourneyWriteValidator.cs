@@ -1,12 +1,13 @@
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
+using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Data.Abstractions;
 using PersonalTravelPlan.Data.Enums;
 
 namespace PersonalTravelPlan.Business.Validation;
 
 public sealed class JourneyWriteValidator {
-    private const string INVALID_DURATION = "InvalidDuration";
+    private const string INVALID_DURATION = nameof(ApiMessages.InvalidDuration);
 
     private readonly IReferenceDataRepository m_referenceDataRepository;
 
@@ -22,18 +23,18 @@ public sealed class JourneyWriteValidator {
 
         if (request.CountryId is not int countryId || request.StartDate is not DateOnly startDate) {
             if (!request.CountryId.HasValue) {
-                errors.Add(nameof(request.CountryId), "MissingRequiredFields");
+                errors.Add(nameof(request.CountryId), nameof(ApiMessages.MissingRequiredFields));
             }
 
             if (!request.StartDate.HasValue) {
-                errors.Add(nameof(request.StartDate), "MissingRequiredFields");
+                errors.Add(nameof(request.StartDate), nameof(ApiMessages.MissingRequiredFields));
             }
 
             throw new JourneyValidationException(errors);
         }
 
         if (!JourneyValidationRules.TryResolveEnum(request.Status, out JourneyStatus status)) {
-            errors.Add(nameof(request.Status), "InvalidJourneyStatus");
+            errors.Add(nameof(request.Status), nameof(ApiMessages.InvalidJourneyStatus));
         }
 
         var (days, nights) = ResolveDuration(
@@ -44,7 +45,7 @@ public sealed class JourneyWriteValidator {
             errors);
 
         if (request.Amount is decimal amount && !JourneyValidationRules.IsValidAmount(amount)) {
-            errors.Add(nameof(request.Amount), "InvalidAmount");
+            errors.Add(nameof(request.Amount), nameof(ApiMessages.InvalidAmount));
         }
 
         if (errors.Count > 0) {
@@ -76,7 +77,7 @@ public sealed class JourneyWriteValidator {
             .CountryExistsAsync(countryId, cancellationToken);
 
         if (!countryExists) {
-            errors.Add(nameof(JourneyWriteRequest.CountryId), "CountryNotFound");
+            errors.Add(nameof(JourneyWriteRequest.CountryId), nameof(ApiMessages.CountryNotFound));
         }
 
         if (currencyId.HasValue) {
@@ -86,7 +87,7 @@ public sealed class JourneyWriteValidator {
                     cancellationToken);
 
             if (!currencyExists) {
-                errors.Add(nameof(JourneyWriteRequest.CurrencyId), "CurrencyNotFound");
+                errors.Add(nameof(JourneyWriteRequest.CurrencyId), nameof(ApiMessages.CurrencyNotFound));
             }
         }
 
@@ -98,7 +99,7 @@ public sealed class JourneyWriteValidator {
                     cancellationToken);
 
             if (count != placeIds.Length) {
-                errors.Add(nameof(JourneyWriteRequest.PlaceIds), "InvalidJourneyPlaces");
+                errors.Add(nameof(JourneyWriteRequest.PlaceIds), nameof(ApiMessages.InvalidJourneyPlaces));
             }
         }
     }
@@ -112,7 +113,7 @@ public sealed class JourneyWriteValidator {
         int? dateDifference = endDate?.DayNumber - startDate.DayNumber;
 
         if (dateDifference <= 0) {
-            errors.Add(nameof(JourneyWriteRequest.EndDate), "InvalidDateRange");
+            errors.Add(nameof(JourneyWriteRequest.EndDate), nameof(ApiMessages.InvalidDateRange));
             dateDifference = null;
         }
 

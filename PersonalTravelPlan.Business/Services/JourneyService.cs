@@ -82,7 +82,6 @@ public sealed class JourneyService : IJourneyService {
     public async Task<JourneyDetailsDto> UpdateJourneyAsync(
         int id,
         UpdateJourneyRequest request,
-        IReadOnlyCollection<string> expectedVersions,
         CancellationToken cancellationToken) {
         var journey = await m_journeyRepository
             .GetByIdForUpdateAsync(id, cancellationToken);
@@ -91,8 +90,7 @@ public sealed class JourneyService : IJourneyService {
             throw new JourneyNotFoundException(id);
         }
 
-        string currentVersion = Convert.ToBase64String(journey.RowVersion);
-        if (!expectedVersions.Contains(currentVersion, StringComparer.Ordinal)) {
+        if (!journey.RowVersion.AsSpan().SequenceEqual(request.Version)) {
             throw new JourneyVersionMismatchException(id);
         }
 

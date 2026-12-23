@@ -7,7 +7,7 @@ public sealed class JourneyVersionMismatchExceptionHandler : ExceptionHandler<Jo
         HttpContext httpContext,
         JourneyVersionMismatchException exception,
         CancellationToken cancellationToken) {
-        var result = Results.Problem(statusCode: StatusCodes.Status412PreconditionFailed);
+        var result = Results.Problem(statusCode: StatusCodes.Status409Conflict);
         await result.ExecuteAsync(httpContext);
         return true;
     }

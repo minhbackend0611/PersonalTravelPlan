@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
 
@@ -44,8 +43,6 @@ public sealed class JourneysController : ControllerBase {
         var journey = await m_journeyService
             .GetJourneyByIdAsync(id, cancellationToken);
 
-        Response.Headers.ETag = $"\"{journey.RowVersion}\"";
-
         return Ok(journey);
     }
 
@@ -55,8 +52,6 @@ public sealed class JourneysController : ControllerBase {
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
             .CreateJourneyAsync(request, cancellationToken);
-
-        Response.Headers.ETag = $"\"{journey.RowVersion}\"";
 
         return CreatedAtRoute(
             GET_JOURNEY_BY_ID_ROUTE,
@@ -69,33 +64,9 @@ public sealed class JourneysController : ControllerBase {
         int id,
         [FromBody] UpdateJourneyRequest request,
         CancellationToken cancellationToken) {
-        var expectedVersions = ReadIfMatchVersions();
         var journey = await m_journeyService
-            .UpdateJourneyAsync(id, request, expectedVersions, cancellationToken);
-
-        Response.Headers.ETag = $"\"{journey.RowVersion}\"";
+            .UpdateJourneyAsync(id, request, cancellationToken);
 
         return Ok(journey);
-    }
-
-    private string[] ReadIfMatchVersions() {
-        if (!Request.Headers.TryGetValue(HeaderNames.IfMatch, out var values)) {
-            throw new BadHttpRequestException(
-                "If-Match is required to update a journey.",
-                StatusCodes.Status428PreconditionRequired);
-        }
-
-        if (!EntityTagHeaderValue.TryParseStrictList(values, out var tags)
-            || tags.Count == 0
-            || tags.Any(tag => tag.Equals(EntityTagHeaderValue.Any))) {
-            throw new BadHttpRequestException(
-                "If-Match must contain one or more explicit entity tags.",
-                StatusCodes.Status400BadRequest);
-        }
-
-        return tags
-            .Where(tag => !tag.IsWeak)
-            .Select(tag => tag.Tag.Value![1..^1])
-            .ToArray();
     }
 }

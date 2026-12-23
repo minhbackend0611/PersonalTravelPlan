@@ -69,3 +69,6 @@ NuGet.Config
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local working instructions
+/AGENTS.md

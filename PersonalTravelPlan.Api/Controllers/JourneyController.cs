@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Net.Http.Headers;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
@@ -52,11 +51,8 @@ public sealed class JourneysController : ControllerBase {
 
     [HttpPost]
     public async Task<ActionResult<JourneyDetailsDto>> CreateAsync(
-        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Disallow)]
-        CreateJourneyRequest? request,
+        [FromBody] CreateJourneyRequest request,
         CancellationToken cancellationToken) {
-        ArgumentNullException.ThrowIfNull(request);
-
         var journey = await m_journeyService
             .CreateJourneyAsync(request, cancellationToken);
 
@@ -71,11 +67,8 @@ public sealed class JourneysController : ControllerBase {
     [HttpPut("{id:int}")]
     public async Task<ActionResult<JourneyDetailsDto>> UpdateAsync(
         int id,
-        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Disallow)]
-        UpdateJourneyRequest? request,
+        [FromBody] UpdateJourneyRequest request,
         CancellationToken cancellationToken) {
-        ArgumentNullException.ThrowIfNull(request);
-
         var expectedVersions = ReadIfMatchVersions();
         var journey = await m_journeyService
             .UpdateJourneyAsync(id, request, expectedVersions, cancellationToken);

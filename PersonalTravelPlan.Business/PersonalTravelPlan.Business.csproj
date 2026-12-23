@@ -20,4 +20,9 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <Target Name="GenerateApiMessagesForDesignTimeBuild"
+          BeforeTargets="CoreCompile"
+          DependsOnTargets="PrepareResources"
+          Condition="'$(DesignTimeBuild)' == 'true'" />
+
 </Project>

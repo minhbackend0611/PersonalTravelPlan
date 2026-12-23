@@ -60,9 +60,9 @@
             set;
         } = Array.Empty<int>();
 
-        public string RowVersion {
+        public byte[] Version {
             get;
             set;
-        } = string.Empty;
+        } = Array.Empty<byte>();
     }
 }

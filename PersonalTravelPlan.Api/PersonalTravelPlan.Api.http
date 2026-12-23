@@ -109,7 +109,7 @@ GET {{BaseUrl}}/api/journeys?startDateFrom=not-a-date
 Accept: application/problem+json
 
 ### Get an existing journey (200)
-# Set @JourneyId to an existing ID. Expect details and an ETag header.
+# Set @JourneyId to an existing ID. Expect details with a version in the body.
 GET {{BaseUrl}}/api/journeys/{{JourneyId}}
 Accept: application/json
 
@@ -129,7 +129,7 @@ Accept: application/problem+json
 
 ### Create a journey with default status and duration (201)
 # WRITES DATA. Expect Planning, 3 days, 2 nights, and distinct Place IDs.
-# Check the Location and ETag response headers.
+# Check the Location header and version in the response body.
 # @name createJourney
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
@@ -147,7 +147,7 @@ Accept: application/json
 }
 
 ### Follow the Location from Create (200)
-# Run createJourney above first. Expect the created Journey and the same ETag.
+# Run createJourney above first. Expect the created Journey and the same version.
 GET {{createJourney.response.headers.Location}}
 Accept: application/json
 
@@ -356,13 +356,14 @@ GET {{createJourney.response.headers.Location}}
 Accept: application/json
 
 ### Update the newly created journey (200)
-# WRITES DATA. Run the named read first. Expect InProgress, one Place, and a new ETag.
+# WRITES DATA. Run the named read first. Expect InProgress, one Place, and a new version.
+# @name updatedJourney
 PUT {{createJourney.response.headers.Location}}
 Content-Type: application/json
 Accept: application/json
-If-Match: {{journeyBeforeUpdate.response.headers.ETag}}
 
 {
+    "version": "{{journeyBeforeUpdate.response.body.$.version}}",
     "name": "Vietnam Summer Trip - Updated",
     "description": "Check status and place changes.",
     "countryId": {{VietnamId}},
@@ -374,37 +375,67 @@ If-Match: {{journeyBeforeUpdate.response.headers.ETag}}
     "placeIds": [{{SecondVietnamPlaceId}}]
 }
 
-### Retry the update with the old ETag (412)
+### Retry the update with the old version (409)
 # Run after the successful PUT without rerunning the named read. The saved name should stay unchanged.
 PUT {{createJourney.response.headers.Location}}
 Content-Type: application/json
 Accept: application/problem+json
-If-Match: {{journeyBeforeUpdate.response.headers.ETag}}
 
 {
+    "version": "{{journeyBeforeUpdate.response.body.$.version}}",
     "name": "Stale change that should be rejected",
-    "description": "Check that an old ETag cannot overwrite a newer version.",
+    "description": "Check that an old version cannot overwrite a newer version.",
     "countryId": {{VietnamId}},
     "startDate": "2027-06-05",
     "status": "Planning"
 }
 
-### Update without If-Match (428)
-# Send a valid body without the header to reach the precondition check.
+### Update without version (400)
+# Expect the version field to be required.
 PUT {{createJourney.response.headers.Location}}
 Content-Type: application/json
 Accept: application/problem+json
 Accept-Language: en
 
 {
-    "name": "Update precondition test",
-    "description": "Check the missing If-Match response.",
+    "name": "Update version test",
+    "description": "Check the missing version response.",
     "countryId": {{VietnamId}},
     "startDate": "2027-06-05",
     "status": "Planning"
 }
 
 ### Verify the persisted update (200)
-# Expect the updated name, status, and place. The ETag should match the successful PUT.
+# Expect the updated name, status, and place. Compare version with the successful PUT.
 GET {{createJourney.response.headers.Location}}
 Accept: application/json
+
+### Update with Base64 of the wrong length (400)
+# QQ== is valid Base64 but decodes to one byte.
+PUT {{createJourney.response.headers.Location}}
+Content-Type: application/json
+Accept: application/problem+json
+Accept-Language: fr
+
+{
+    "version": "QQ==",
+    "name": "Update version length test",
+    "description": "Check that the decoded version must be eight bytes.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "status": "Planning"
+}
+
+### Update with invalid Base64 (400)
+PUT {{createJourney.response.headers.Location}}
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "version": "not-base64",
+    "name": "Update version format test",
+    "description": "Check that the JSON parser rejects invalid Base64.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "status": "Planning"
+}

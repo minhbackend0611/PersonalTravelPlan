@@ -21,6 +21,5 @@ public interface IJourneyService {
     Task<JourneyDetailsDto> UpdateJourneyAsync(
         int id,
         UpdateJourneyRequest request,
-        IReadOnlyCollection<string> expectedVersions,
         CancellationToken cancellationToken);
 }

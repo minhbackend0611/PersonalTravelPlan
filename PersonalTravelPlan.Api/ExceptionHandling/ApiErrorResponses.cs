@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
-using PersonalTravelPlan.Api.Localization;
+using PersonalTravelPlan.Business.Localization;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
@@ -17,7 +17,7 @@ internal static class ApiErrorResponses {
                 var error = entry.Errors[index];
 
                 if (error.Exception != null && string.IsNullOrEmpty(error.ErrorMessage)) {
-                    entry.Errors[index] = new ModelError(messages["InvalidInputValue"]);
+                    entry.Errors[index] = new ModelError(messages[nameof(ApiMessages.InvalidInputValue)]);
                 }
             }
         }
@@ -29,24 +29,24 @@ internal static class ApiErrorResponses {
         var problem = context.ProblemDetails;
 
         if (problem is HttpValidationProblemDetails) {
-            problem.Title = messages["ValidationFailed"];
+            problem.Title = messages[nameof(ApiMessages.ValidationFailed)];
         } else {
             switch (problem.Status) {
                 case StatusCodes.Status400BadRequest:
-                    problem.Title = messages["BadRequest"];
+                    problem.Title = messages[nameof(ApiMessages.BadRequest)];
                     break;
                 case StatusCodes.Status404NotFound:
-                    problem.Title = messages["NotFound"];
+                    problem.Title = messages[nameof(ApiMessages.NotFound)];
                     break;
                 case StatusCodes.Status409Conflict:
-                    problem.Title = messages["JourneyVersionMismatch"];
+                    problem.Title = messages[nameof(ApiMessages.JourneyVersionMismatch)];
                     break;
                 case StatusCodes.Status415UnsupportedMediaType:
-                    problem.Title = messages["UnsupportedMediaType"];
+                    problem.Title = messages[nameof(ApiMessages.UnsupportedMediaType)];
                     break;
                 case StatusCodes.Status500InternalServerError:
-                    problem.Title = messages["InternalServerError"];
-                    problem.Detail = messages["UnexpectedError"];
+                    problem.Title = messages[nameof(ApiMessages.InternalServerError)];
+                    problem.Detail = messages[nameof(ApiMessages.UnexpectedError)];
                     break;
                 default:
                     return;

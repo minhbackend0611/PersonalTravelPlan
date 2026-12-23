@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using PersonalTravelPlan.Api.ExceptionHandling;
 using PersonalTravelPlan.Api.Localization;
 using PersonalTravelPlan.Business.Abstractions;
+using PersonalTravelPlan.Business.Mappings;
 using PersonalTravelPlan.Business.Services;
 using PersonalTravelPlan.Data;
 using PersonalTravelPlan.Data.Abstractions;
@@ -33,6 +34,7 @@ namespace PersonalTravelPlan.Api.Extensions {
             services.AddScoped<IJourneyService, JourneyService>();
 
             services.AddScoped<IReferenceDataRepository, ReferenceDataRepository>();
+            services.AddAutoMapper(options => options.AddProfile<ReferenceDataMappingProfile>());
             services.AddScoped<IReferenceDataService, ReferenceDataService>();
 
             return services;

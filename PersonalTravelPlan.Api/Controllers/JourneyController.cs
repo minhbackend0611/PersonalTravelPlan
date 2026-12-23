@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Net.Http.Headers;
+using PersonalTravelPlan.Api.Exceptions;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
 
@@ -87,17 +88,13 @@ public sealed class JourneysController : ControllerBase {
 
     private string[] ReadIfMatchVersions() {
         if (!Request.Headers.TryGetValue(HeaderNames.IfMatch, out var values)) {
-            throw new BadHttpRequestException(
-                "If-Match is required to update a journey.",
-                StatusCodes.Status428PreconditionRequired);
+            throw new IfMatchRequiredException();
         }
 
         if (!EntityTagHeaderValue.TryParseStrictList(values, out var tags)
             || tags.Count == 0
             || tags.Any(tag => tag.Equals(EntityTagHeaderValue.Any))) {
-            throw new BadHttpRequestException(
-                "If-Match must contain one or more explicit entity tags.",
-                StatusCodes.Status400BadRequest);
+            throw new InvalidIfMatchException();
         }
 
         return tags

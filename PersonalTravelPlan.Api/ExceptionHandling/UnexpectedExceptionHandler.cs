@@ -1,36 +1,34 @@
-using System.Diagnostics;
-using Microsoft.Extensions.Localization;
-using PersonalTravelPlan.Api.Localization;
+using Microsoft.AspNetCore.Diagnostics;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
-public sealed class UnexpectedExceptionHandler : ExceptionHandler<Exception> {
+internal sealed class UnexpectedExceptionHandler : IExceptionHandler {
+    private static readonly ApiProblem s_unexpectedProblem = new(
+        StatusCodes.Status500InternalServerError,
+        TitleKey: "InternalServerError",
+        DetailKey: "UnexpectedError");
+
     private readonly ILogger<UnexpectedExceptionHandler> m_logger;
-    private readonly IStringLocalizer<ApiMessages> m_messages;
+    private readonly ApiProblemDetailsFactory m_factory;
 
     public UnexpectedExceptionHandler(
         ILogger<UnexpectedExceptionHandler> logger,
-        IStringLocalizer<ApiMessages> messages) {
+        ApiProblemDetailsFactory factory) {
         m_logger = logger;
-        m_messages = messages;
+        m_factory = factory;
     }
 
-    protected override async ValueTask<bool> HandleAsync(
+    public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,
         CancellationToken cancellationToken) {
-        string traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
-        m_logger.LogError(exception, "Unhandled request exception. Trace ID: {TraceId}", traceId);
+        var problem = m_factory.Create(httpContext, s_unexpectedProblem);
+        m_logger.LogError(
+            exception,
+            "Unhandled request exception. Trace ID: {TraceId}",
+            problem.Extensions["traceId"]);
 
-        var result = Results.Problem(
-            statusCode: StatusCodes.Status500InternalServerError,
-            title: m_messages["InternalServerError"],
-            detail: m_messages["UnexpectedError"],
-            extensions: new Dictionary<string, object?> {
-                ["traceId"] = traceId
-            });
-
-        await result.ExecuteAsync(httpContext);
+        await m_factory.WriteAsync(httpContext, exception, problem, cancellationToken);
         return true;
     }
 }

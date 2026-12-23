@@ -8,6 +8,16 @@ using PersonalTravelPlan.Api.Localization;
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
 internal static class ApiErrorResponses {
+    private static readonly IReadOnlyDictionary<int, string> s_statusTitleKeys = new Dictionary<int, string> {
+        [StatusCodes.Status400BadRequest] = "BadRequest",
+        [StatusCodes.Status404NotFound] = "NotFound",
+        [StatusCodes.Status415UnsupportedMediaType] = "UnsupportedMediaType"
+    };
+
+    internal static string? GetStatusTitleKey(int statusCode) {
+        return s_statusTitleKeys.GetValueOrDefault(statusCode);
+    }
+
     internal static void LocalizeInputErrors(ActionContext context) {
         var messages = context.HttpContext.RequestServices
             .GetRequiredService<IStringLocalizer<ApiMessages>>();
@@ -24,40 +34,28 @@ internal static class ApiErrorResponses {
     }
 
     internal static void LocalizeProblemDetails(ProblemDetailsContext context) {
-        var messages = context.HttpContext.RequestServices
-            .GetRequiredService<IStringLocalizer<ApiMessages>>();
-        var problem = context.ProblemDetails;
-
-        if (problem is HttpValidationProblemDetails) {
-            problem.Title = messages["ValidationFailed"];
-        } else {
-            switch (problem.Status) {
-                case StatusCodes.Status400BadRequest:
-                    problem.Title = messages["BadRequest"];
-                    break;
-                case StatusCodes.Status404NotFound:
-                    problem.Title = messages["NotFound"];
-                    break;
-                case StatusCodes.Status412PreconditionFailed:
-                    problem.Title = messages["JourneyVersionMismatch"];
-                    break;
-                case StatusCodes.Status415UnsupportedMediaType:
-                    problem.Title = messages["UnsupportedMediaType"];
-                    break;
-                case StatusCodes.Status428PreconditionRequired:
-                    problem.Title = messages["PreconditionRequired"];
-                    problem.Detail = messages["JourneyIfMatchRequired"];
-                    break;
-                case StatusCodes.Status500InternalServerError:
-                    problem.Title = messages["InternalServerError"];
-                    problem.Detail = messages["UnexpectedError"];
-                    break;
-                default:
-                    return;
-            }
+        if (context.Exception is not null) {
+            // The exception handlers already prepare localized problem details.
+            return;
         }
 
-        var headers = context.HttpContext.Response.Headers;
+        var problem = context.ProblemDetails;
+        string? titleKey = problem is HttpValidationProblemDetails
+            ? "ValidationFailed"
+            : GetStatusTitleKey(problem.Status.GetValueOrDefault());
+
+        if (titleKey is null) {
+            return;
+        }
+
+        var messages = context.HttpContext.RequestServices
+            .GetRequiredService<IStringLocalizer<ApiMessages>>();
+        problem.Title = messages[titleKey];
+        ApplyLanguageHeaders(context.HttpContext);
+    }
+
+    internal static void ApplyLanguageHeaders(HttpContext httpContext) {
+        var headers = httpContext.Response.Headers;
         headers.ContentLanguage = CultureInfo.CurrentUICulture.Name;
 
         var varyHeaders = headers.GetCommaSeparatedValues(HeaderNames.Vary);

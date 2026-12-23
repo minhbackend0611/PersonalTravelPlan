@@ -8,6 +8,7 @@ namespace PersonalTravelPlan.Api.Tests;
 
 public sealed class JourneyContractTests : IClassFixture<JourneyApiFixture>, IDisposable {
     private const string JOURNEYS_ROUTE = "/api/journeys";
+    private const string PROBLEM_TYPE_PREFIX = "urn:personaltravelplan:problem:";
 
     private readonly HttpClient m_client;
 
@@ -79,7 +80,8 @@ public sealed class JourneyContractTests : IClassFixture<JourneyApiFixture>, IDi
         staleUpdate.Headers.IfMatch.Add(initialETag);
         using var rejected = await m_client.SendAsync(staleUpdate);
 
-        Assert.Equal(HttpStatusCode.PreconditionFailed, rejected.StatusCode);
+        var conflict = await ReadProblemAsync(rejected, HttpStatusCode.PreconditionFailed);
+        Assert.Equal(PROBLEM_TYPE_PREFIX + "journey-version-mismatch", conflict.GetProperty("type").GetString());
         using var detail = await m_client.GetAsync(route);
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
         Assert.Equal(updated.Headers.ETag, detail.Headers.ETag);
@@ -94,7 +96,8 @@ public sealed class JourneyContractTests : IClassFixture<JourneyApiFixture>, IDi
 
         using var response = await m_client.SendAsync(request);
 
-        Assert.Equal(HttpStatusCode.PreconditionRequired, response.StatusCode);
+        var problem = await ReadProblemAsync(response, HttpStatusCode.PreconditionRequired);
+        Assert.Equal(PROBLEM_TYPE_PREFIX + "if-match-required", problem.GetProperty("type").GetString());
 
         using var detail = await m_client.GetAsync($"{JOURNEYS_ROUTE}/{id}");
         Assert.Equal(HttpStatusCode.OK, detail.StatusCode);
@@ -104,6 +107,9 @@ public sealed class JourneyContractTests : IClassFixture<JourneyApiFixture>, IDi
     [SqlServerFact]
     public async Task ModelBindingAndBusinessValidationReturnDifferentStatusesAsync() {
         using var invalidQuery = await m_client.GetAsync($"{JOURNEYS_ROUTE}?startDateFrom=not-a-date");
+        using var criteriaRequest = new HttpRequestMessage(HttpMethod.Get, $"{JOURNEYS_ROUTE}?page=0");
+        criteriaRequest.Headers.Accept.ParseAdd("text/html");
+        using var invalidCriteria = await m_client.SendAsync(criteriaRequest);
         using var invalidJourney = await m_client.PostAsJsonAsync(JOURNEYS_ROUTE, new {
             name = "Invalid date range",
             description = "The end date precedes the start date.",
@@ -112,8 +118,48 @@ public sealed class JourneyContractTests : IClassFixture<JourneyApiFixture>, IDi
             endDate = "2027-06-04"
         });
 
-        await AssertValidationProblemAsync(invalidQuery, HttpStatusCode.BadRequest);
-        await AssertValidationProblemAsync(invalidJourney, HttpStatusCode.UnprocessableEntity);
+        var bindingProblem = await ReadProblemAsync(invalidQuery, HttpStatusCode.BadRequest);
+        var queryProblem = await ReadProblemAsync(invalidCriteria, HttpStatusCode.BadRequest);
+        var journeyProblem = await ReadProblemAsync(invalidJourney, HttpStatusCode.UnprocessableEntity);
+
+        Assert.NotEmpty(bindingProblem.GetProperty("errors").EnumerateObject());
+        Assert.Equal(PROBLEM_TYPE_PREFIX + "invalid-request", queryProblem.GetProperty("type").GetString());
+        Assert.NotEmpty(queryProblem.GetProperty("errors").EnumerateObject());
+        Assert.Equal(PROBLEM_TYPE_PREFIX + "journey-validation-failed", journeyProblem.GetProperty("type").GetString());
+        Assert.NotEmpty(journeyProblem.GetProperty("errors").EnumerateObject());
+    }
+
+    [SqlServerFact]
+    public async Task MissingJourneyAndCountryHaveDistinctProblemTypesAsync() {
+        using var missingJourney = await m_client.GetAsync($"{JOURNEYS_ROUTE}/{int.MaxValue}");
+        using var countryRequest = new HttpRequestMessage(HttpMethod.Get, $"/api/countries/{int.MaxValue}/places");
+        countryRequest.Headers.AcceptLanguage.ParseAdd("fr");
+        using var missingCountry = await m_client.SendAsync(countryRequest);
+
+        var journey = await ReadProblemAsync(missingJourney, HttpStatusCode.NotFound);
+        var country = await ReadProblemAsync(missingCountry, HttpStatusCode.NotFound);
+
+        Assert.Equal(PROBLEM_TYPE_PREFIX + "journey-not-found", journey.GetProperty("type").GetString());
+        Assert.Equal(PROBLEM_TYPE_PREFIX + "country-not-found", country.GetProperty("type").GetString());
+        Assert.Contains("fr", missingCountry.Content.Headers.ContentLanguage);
+        Assert.Contains("Accept-Language", missingCountry.Headers.Vary);
+        Assert.NotEmpty(country.GetProperty("detail").GetString()!);
+        Assert.False(journey.TryGetProperty("errors", out _));
+    }
+
+    [SqlServerFact]
+    public async Task InvalidIfMatchReturnsItsOwnTypeForMalformedValuesAndWildcardAsync() {
+        using var created = await CreateJourneyAsync("Journey with an invalid precondition");
+        int id = await ReadIdAsync(created);
+
+        foreach (string value in new[] { "unquoted", "*" }) {
+            using var request = BuildUpdate($"{JOURNEYS_ROUTE}/{id}", "Changed journey", [2]);
+            request.Headers.TryAddWithoutValidation("If-Match", value);
+            using var response = await m_client.SendAsync(request);
+
+            var problem = await ReadProblemAsync(response, HttpStatusCode.BadRequest);
+            Assert.Equal(PROBLEM_TYPE_PREFIX + "invalid-if-match", problem.GetProperty("type").GetString());
+        }
     }
 
     [SqlServerFact]
@@ -193,12 +239,13 @@ public sealed class JourneyContractTests : IClassFixture<JourneyApiFixture>, IDi
         Assert.Equal($"\"{body.GetProperty("rowVersion").GetString()}\"", eTag.Tag);
     }
 
-    private static async Task AssertValidationProblemAsync(HttpResponseMessage response, HttpStatusCode status) {
+    private static async Task<JsonElement> ReadProblemAsync(HttpResponseMessage response, HttpStatusCode status) {
         Assert.Equal(status, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
 
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal((int)status, problem.GetProperty("status").GetInt32());
-        Assert.NotEmpty(problem.GetProperty("errors").EnumerateObject());
+        Assert.NotEmpty(problem.GetProperty("traceId").GetString()!);
+        return problem;
     }
 }

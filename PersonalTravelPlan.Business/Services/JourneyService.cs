@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
@@ -18,14 +19,17 @@ public sealed class JourneyService : IJourneyService {
     private readonly IJourneyRepository m_journeyRepository;
     private readonly IReferenceDataRepository m_referenceDataRepository;
     private readonly IUnitOfWork m_unitOfWork;
+    private readonly IMapper m_mapper;
 
     public JourneyService(
         IJourneyRepository journeyRepository,
         IReferenceDataRepository referenceDataRepository,
-        IUnitOfWork unitOfWork) {
+        IUnitOfWork unitOfWork,
+        IMapper mapper) {
         m_journeyRepository = journeyRepository;
         m_referenceDataRepository = referenceDataRepository;
         m_unitOfWork = unitOfWork;
+        m_mapper = mapper;
     }
 
     public Task<int> GetJourneyCountAsync(
@@ -41,7 +45,7 @@ public sealed class JourneyService : IJourneyService {
             .GetPageAsync(criteria, cancellationToken);
 
         return new JourneyListDto {
-            Items = items.Select(MapToListItemDto).ToArray(),
+            Items = m_mapper.Map<JourneyListItemDto[]>(items),
             Page = criteria.Page,
             PageSize = criteria.PageSize,
             TotalCount = totalCount,
@@ -59,7 +63,7 @@ public sealed class JourneyService : IJourneyService {
             throw new JourneyNotFoundException(id);
         }
 
-        return MapToDetailsDto(journey);
+        return m_mapper.Map<JourneyDetailsDto>(journey);
     }
 
     public async Task<JourneyDetailsDto> CreateJourneyAsync(
@@ -72,7 +76,7 @@ public sealed class JourneyService : IJourneyService {
 
         await m_unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return MapToDetailsDto(journey);
+        return m_mapper.Map<JourneyDetailsDto>(journey);
     }
 
     public async Task<JourneyDetailsDto> UpdateJourneyAsync(
@@ -104,7 +108,7 @@ public sealed class JourneyService : IJourneyService {
             throw new JourneyVersionMismatchException(id, exception);
         }
 
-        return MapToDetailsDto(journey);
+        return m_mapper.Map<JourneyDetailsDto>(journey);
     }
 
     private static JourneyListCriteria BuildListCriteria(JourneyListRequest request) {
@@ -345,41 +349,4 @@ public sealed class JourneyService : IJourneyService {
         return (days, nights);
     }
 
-    private static JourneyListItemDto MapToListItemDto(JourneyListRow row) {
-        return new JourneyListItemDto {
-            Id = row.Id,
-            Name = row.Name,
-            Description = row.Description,
-            CountryId = row.CountryId,
-            CountryName = row.CountryName,
-            CountryCode = row.CountryCode,
-            StartDate = row.StartDate,
-            EndDate = row.EndDate,
-            CurrencyId = row.CurrencyId,
-            CurrencyCode = row.CurrencyCode,
-            Amount = row.Amount,
-            Status = row.Status.ToString()
-        };
-    }
-
-    private static JourneyDetailsDto MapToDetailsDto(Journey journey) {
-        return new JourneyDetailsDto {
-            Id = journey.Id,
-            Name = journey.Name,
-            Description = journey.Description,
-            CountryId = journey.CountryId,
-            StartDate = journey.StartDate,
-            EndDate = journey.EndDate,
-            CurrencyId = journey.CurrencyId,
-            Amount = journey.Amount,
-            DurationDays = journey.DurationDays,
-            DurationNights = journey.DurationNights,
-            Status = journey.Status.ToString(),
-            PlaceIds = journey.JourneyPlaces
-                .OrderBy(journeyPlace => journeyPlace.PlaceId)
-                .Select(journeyPlace => journeyPlace.PlaceId)
-                .ToArray(),
-            RowVersion = Convert.ToBase64String(journey.RowVersion)
-        };
-    }
 }

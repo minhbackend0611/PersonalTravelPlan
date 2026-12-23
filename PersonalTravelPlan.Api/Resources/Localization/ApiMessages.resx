@@ -27,11 +27,11 @@
   <data name="JourneyVersionMismatch" xml:space="preserve">
     <value>The journey version does not match. Reload the journey before saving changes.</value>
   </data>
-  <data name="PreconditionRequired" xml:space="preserve">
-    <value>A precondition is required.</value>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
   </data>
-  <data name="JourneyIfMatchRequired" xml:space="preserve">
-    <value>Send the journey ETag in the If-Match header.</value>
+  <data name="InvalidJourneyVersion" xml:space="preserve">
+    <value>The version must be a Base64 value that decodes to 8 bytes.</value>
   </data>
   <data name="InternalServerError" xml:space="preserve">
     <value>Internal server error</value>

@@ -27,11 +27,11 @@
   <data name="JourneyVersionMismatch" xml:space="preserve">
     <value>La version du voyage ne correspond pas. Rechargez le voyage avant d’enregistrer les modifications.</value>
   </data>
-  <data name="PreconditionRequired" xml:space="preserve">
-    <value>Une condition préalable est requise.</value>
+  <data name="Version" xml:space="preserve">
+    <value>Version</value>
   </data>
-  <data name="JourneyIfMatchRequired" xml:space="preserve">
-    <value>Envoyez l’ETag du voyage dans l’en-tête If-Match.</value>
+  <data name="InvalidJourneyVersion" xml:space="preserve">
+    <value>La version doit être une valeur en Base64 qui correspond à 8 octets.</value>
   </data>
   <data name="InternalServerError" xml:space="preserve">
     <value>Erreur interne du serveur</value>

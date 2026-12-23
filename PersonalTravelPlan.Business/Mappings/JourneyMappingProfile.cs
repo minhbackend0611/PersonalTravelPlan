@@ -15,7 +15,6 @@ public sealed class JourneyMappingProfile : Profile {
             .ForMember(dto => dto.PlaceIds, options => options.MapFrom(journey => journey.JourneyPlaces
                 .OrderBy(place => place.PlaceId)
                 .Select(place => place.PlaceId)))
-            .ForMember(dto => dto.RowVersion,
-                options => options.MapFrom(journey => Convert.ToBase64String(journey.RowVersion)));
+            .ForMember(dto => dto.Version, options => options.MapFrom(journey => journey.RowVersion));
     }
 }

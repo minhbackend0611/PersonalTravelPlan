@@ -38,15 +38,11 @@ internal static class ApiErrorResponses {
                 case StatusCodes.Status404NotFound:
                     problem.Title = messages["NotFound"];
                     break;
-                case StatusCodes.Status412PreconditionFailed:
+                case StatusCodes.Status409Conflict:
                     problem.Title = messages["JourneyVersionMismatch"];
                     break;
                 case StatusCodes.Status415UnsupportedMediaType:
                     problem.Title = messages["UnsupportedMediaType"];
-                    break;
-                case StatusCodes.Status428PreconditionRequired:
-                    problem.Title = messages["PreconditionRequired"];
-                    problem.Detail = messages["JourneyIfMatchRequired"];
                     break;
                 case StatusCodes.Status500InternalServerError:
                     problem.Title = messages["InternalServerError"];

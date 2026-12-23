@@ -14,7 +14,6 @@ public sealed class CurrenciesController : ControllerBase {
     }
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<CurrencyDto>>> GetCurrenciesAsync(
         CancellationToken cancellationToken) {
         var currencies = await m_referenceDataService.GetCurrenciesAsync(cancellationToken);

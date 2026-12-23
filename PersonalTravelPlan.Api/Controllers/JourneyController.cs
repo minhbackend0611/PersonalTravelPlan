@@ -51,7 +51,7 @@ public sealed class JourneysController : ControllerBase {
 
     [HttpPost]
     public async Task<ActionResult<JourneyDetailsDto>> CreateAsync(
-        CreateJourneyRequest request,
+        [FromBody] CreateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
             .CreateJourneyAsync(request, cancellationToken);
@@ -67,7 +67,7 @@ public sealed class JourneysController : ControllerBase {
     [HttpPut("{id:int}")]
     public async Task<ActionResult<JourneyDetailsDto>> UpdateAsync(
         int id,
-        UpdateJourneyRequest request,
+        [FromBody] UpdateJourneyRequest request,
         CancellationToken cancellationToken) {
         var expectedVersions = ReadIfMatchVersions();
         var journey = await m_journeyService

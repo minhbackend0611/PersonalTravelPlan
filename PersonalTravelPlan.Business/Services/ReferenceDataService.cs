@@ -1,3 +1,4 @@
+using AutoMapper;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
@@ -7,27 +8,27 @@ namespace PersonalTravelPlan.Business.Services;
 
 public sealed class ReferenceDataService : IReferenceDataService {
     private readonly IReferenceDataRepository m_referenceDataRepository;
+    private readonly IMapper m_mapper;
 
-    public ReferenceDataService(IReferenceDataRepository referenceDataRepository) {
+    public ReferenceDataService(
+        IReferenceDataRepository referenceDataRepository,
+        IMapper mapper) {
         m_referenceDataRepository = referenceDataRepository;
+        m_mapper = mapper;
     }
 
     public async Task<IReadOnlyList<CountryDto>> GetCountriesAsync(
         CancellationToken cancellationToken) {
         var countries = await m_referenceDataRepository.GetCountriesAsync(cancellationToken);
 
-        return countries
-            .Select(country => new CountryDto(country.Id, country.Code, country.Name))
-            .ToArray();
+        return m_mapper.Map<CountryDto[]>(countries);
     }
 
     public async Task<IReadOnlyList<CurrencyDto>> GetCurrenciesAsync(
         CancellationToken cancellationToken) {
         var currencies = await m_referenceDataRepository.GetCurrenciesAsync(cancellationToken);
 
-        return currencies
-            .Select(currency => new CurrencyDto(currency.Id, currency.Code, currency.Name))
-            .ToArray();
+        return m_mapper.Map<CurrencyDto[]>(currencies);
     }
 
     public async Task<IReadOnlyList<PlaceDto>> GetPlacesByCountryAsync(
@@ -45,8 +46,6 @@ public sealed class ReferenceDataService : IReferenceDataService {
             countryId,
             cancellationToken);
 
-        return places
-            .Select(place => new PlaceDto(place.Id, place.Name))
-            .ToArray();
+        return m_mapper.Map<PlaceDto[]>(places);
     }
 }

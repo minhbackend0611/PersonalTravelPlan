@@ -18,8 +18,6 @@ public sealed class JourneysController : ControllerBase {
     }
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<JourneyListDto>> GetListAsync(
         [FromQuery] JourneyListRequest request,
         CancellationToken cancellationToken) {
@@ -41,8 +39,6 @@ public sealed class JourneysController : ControllerBase {
     }
 
     [HttpGet("{id:int}", Name = GET_JOURNEY_BY_ID_ROUTE)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<JourneyDetailsDto>> GetByIdAsync(
         int id,
         CancellationToken cancellationToken) {
@@ -55,9 +51,6 @@ public sealed class JourneysController : ControllerBase {
     }
 
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<JourneyDetailsDto>> CreateAsync(
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Disallow)]
         CreateJourneyRequest? request,
@@ -76,12 +69,6 @@ public sealed class JourneysController : ControllerBase {
     }
 
     [HttpPut("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status412PreconditionFailed)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status428PreconditionRequired)]
     public async Task<ActionResult<JourneyDetailsDto>> UpdateAsync(
         int id,
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Disallow)]

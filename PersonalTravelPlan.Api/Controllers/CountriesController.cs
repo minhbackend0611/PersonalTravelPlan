@@ -14,7 +14,6 @@ public sealed class CountriesController : ControllerBase {
     }
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<CountryDto>>> GetCountriesAsync(
         CancellationToken cancellationToken) {
         var countries = await m_referenceDataService.GetCountriesAsync(cancellationToken);
@@ -23,8 +22,6 @@ public sealed class CountriesController : ControllerBase {
     }
 
     [HttpGet("{id:int}/places")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<PlaceDto>>> GetPlacesAsync(
         int id,
         CancellationToken cancellationToken) {

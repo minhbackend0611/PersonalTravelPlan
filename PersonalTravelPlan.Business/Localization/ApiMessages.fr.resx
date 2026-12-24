@@ -108,8 +108,20 @@
   <data name="InvalidDateRange" xml:space="preserve">
     <value>La date de fin doit être postérieure à la date de début.</value>
   </data>
-  <data name="InvalidDuration" xml:space="preserve">
-    <value>Renseignez le nombre de jours et de nuits avec des valeurs supérieures à zéro. Leur écart ne doit pas dépasser un et, si les deux dates sont renseignées, aucun des deux nombres ne doit dépasser la durée comprise entre ces dates, bornes incluses.</value>
+  <data name="IncompleteDuration" xml:space="preserve">
+    <value>Renseignez le nombre de jours et de nuits.</value>
+  </data>
+  <data name="DurationMustBePositive" xml:space="preserve">
+    <value>La valeur doit être supérieure à 0</value>
+  </data>
+  <data name="InvalidDayNightDifference" xml:space="preserve">
+    <value>La valeur n'est pas valide</value>
+  </data>
+  <data name="DurationDayOutsideDateRange" xml:space="preserve">
+    <value>Jour n'est pas compatible avec Date de debút et Date de fin.</value>
+  </data>
+  <data name="DurationNightOutsideDateRange" xml:space="preserve">
+    <value>Nuit n'est pas compatible avec Date de debút et Date de fin.</value>
   </data>
   <data name="InvalidJourneyStatus" xml:space="preserve">
     <value>Le statut doit être {0}.</value>

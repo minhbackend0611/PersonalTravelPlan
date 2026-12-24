@@ -317,7 +317,7 @@ Accept: application/problem+json
 }
 
 ### Create with a duration longer than the date range (422)
-# The inclusive date range is 3 days. Expect an error for DurationDays.
+# Expect "Day does not match with Start date and End date." for DurationDays.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -333,7 +333,7 @@ Accept: application/problem+json
 }
 
 ### Create with inconsistent days and nights (422)
-# The duration values differ by more than one. Expect both duration fields to be invalid.
+# Expect "Value is invalid." for both duration fields.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json

@@ -25,6 +25,9 @@
     <value>Le voyage sélectionné n’existe pas.</value>
   </data>
   <data name="JourneyDeletionNotAllowed" xml:space="preserve">
+    <value>Suppression du voyage non autorisée</value>
+  </data>
+  <data name="JourneyDeletionNotAllowedDetail" xml:space="preserve">
     <value>Seuls les voyages en cours de planification peuvent être supprimés.</value>
   </data>
   <data name="InvalidBulkDeleteJourneyIds" xml:space="preserve">
@@ -37,7 +40,10 @@
     <value>Type de contenu non pris en charge</value>
   </data>
   <data name="JourneyVersionMismatch" xml:space="preserve">
-    <value>La version du voyage ne correspond pas. Rechargez le voyage avant d’enregistrer les modifications.</value>
+    <value>Conflit de version du voyage</value>
+  </data>
+  <data name="JourneyVersionMismatchDetail" xml:space="preserve">
+    <value>Actualisez les données du voyage, puis réessayez.</value>
   </data>
   <data name="Version" xml:space="preserve">
     <value>Version</value>
@@ -49,7 +55,7 @@
     <value>Erreur interne du serveur</value>
   </data>
   <data name="UnexpectedError" xml:space="preserve">
-    <value>Un problème inattendu est survenu. Veuillez contacter l’administrateur.</value>
+    <value>Contactez votre administrateur si le problème persiste.</value>
   </data>
   <data name="RequestBodyRequired" xml:space="preserve">
     <value>Le corps de la requête est obligatoire.</value>

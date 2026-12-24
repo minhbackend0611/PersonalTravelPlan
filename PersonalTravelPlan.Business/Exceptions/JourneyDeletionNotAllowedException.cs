@@ -9,6 +9,7 @@ public sealed class JourneyDeletionNotAllowedException : BusinessException {
         : base(
             HttpStatusCode.Conflict,
             nameof(ApiMessages.JourneyDeletionNotAllowed),
-            $"Journey {journeyId} cannot be deleted because its status is {status}.") {
+            $"Journey {journeyId} cannot be deleted because its status is {status}.",
+            detailKey: nameof(ApiMessages.JourneyDeletionNotAllowedDetail)) {
     }
 }

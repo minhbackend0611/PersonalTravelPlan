@@ -25,6 +25,9 @@
     <value>The selected journey does not exist.</value>
   </data>
   <data name="JourneyDeletionNotAllowed" xml:space="preserve">
+    <value>Journey deletion not allowed</value>
+  </data>
+  <data name="JourneyDeletionNotAllowedDetail" xml:space="preserve">
     <value>Only journeys in Planning status can be deleted.</value>
   </data>
   <data name="InvalidBulkDeleteJourneyIds" xml:space="preserve">
@@ -37,7 +40,10 @@
     <value>Unsupported media type</value>
   </data>
   <data name="JourneyVersionMismatch" xml:space="preserve">
-    <value>The journey version does not match. Reload the journey before saving changes.</value>
+    <value>Journey version conflict</value>
+  </data>
+  <data name="JourneyVersionMismatchDetail" xml:space="preserve">
+    <value>Refresh the journey data and try again.</value>
   </data>
   <data name="Version" xml:space="preserve">
     <value>Version</value>
@@ -49,7 +55,7 @@
     <value>Internal server error</value>
   </data>
   <data name="UnexpectedError" xml:space="preserve">
-    <value>An unexpected problem occurred. Please contact the administrator.</value>
+    <value>Contact your administrator if the problem persists.</value>
   </data>
   <data name="RequestBodyRequired" xml:space="preserve">
     <value>A request body is required.</value>

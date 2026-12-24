@@ -9,6 +9,7 @@ public sealed class JourneyVersionMismatchException : BusinessException {
             HttpStatusCode.Conflict,
             nameof(ApiMessages.JourneyVersionMismatch),
             "At least one journey changed during bulk deletion.",
+            detailKey: nameof(ApiMessages.JourneyVersionMismatchDetail),
             innerException: innerException) {
     }
 
@@ -17,6 +18,7 @@ public sealed class JourneyVersionMismatchException : BusinessException {
             HttpStatusCode.Conflict,
             nameof(ApiMessages.JourneyVersionMismatch),
             $"The version of journey {journeyId} no longer matches.",
+            detailKey: nameof(ApiMessages.JourneyVersionMismatchDetail),
             innerException: innerException) {
     }
 }

@@ -14,10 +14,14 @@ namespace PersonalTravelPlan.Data.Configurations {
 
         private static void ConfigureTable(
             EntityTypeBuilder<Journey> builder) {
+            string statusValues = string.Join(
+                ", ",
+                Enum.GetNames<JourneyStatus>().Select(name => $"'{name}'"));
+
             builder.ToTable("Journeys", table => {
                 table.HasCheckConstraint(
                     "CK_Journeys_Status",
-                    "[Status] IN ('Planning', 'InProgress', 'Finished')");
+                    $"[Status] IN ({statusValues})");
 
                 table.HasCheckConstraint(
                     "CK_Journeys_DateRange",

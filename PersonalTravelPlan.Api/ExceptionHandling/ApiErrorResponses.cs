@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
 using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Data.Entities;
+using PersonalTravelPlan.Data.Enums;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
@@ -16,7 +17,23 @@ internal static class ApiErrorResponses {
             return messages[key, JourneyLimits.AMOUNT_INTEGER_DIGITS, JourneyLimits.AMOUNT_SCALE].Value;
         }
 
+        if (key == nameof(ApiMessages.InvalidJourneyStatus)) {
+            return messages[key, FormatJourneyStatusList(messages)].Value;
+        }
+
         return messages[key].Value;
+    }
+
+    private static string FormatJourneyStatusList(IStringLocalizer<ApiMessages> messages) {
+        string[] names = Enum.GetNames<JourneyStatus>();
+        if (names.Length == 1) {
+            return names[0];
+        }
+
+        string listKey = names.Length == 2
+            ? nameof(ApiMessages.JourneyStatusPair)
+            : nameof(ApiMessages.JourneyStatusList);
+        return messages[listKey, string.Join(", ", names[..^1]), names[^1]].Value;
     }
 
     internal static void LocalizeInputErrors(ActionContext context) {

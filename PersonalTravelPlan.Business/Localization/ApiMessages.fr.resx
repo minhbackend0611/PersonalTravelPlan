@@ -106,7 +106,13 @@
     <value>Renseignez le nombre de jours et de nuits avec des valeurs supérieures à zéro. Leur écart ne doit pas dépasser un et, si les deux dates sont renseignées, aucun des deux nombres ne doit dépasser la durée comprise entre ces dates, bornes incluses.</value>
   </data>
   <data name="InvalidJourneyStatus" xml:space="preserve">
-    <value>Le statut doit être Planning, InProgress ou Finished.</value>
+    <value>Le statut doit être {0}.</value>
+  </data>
+  <data name="JourneyStatusPair" xml:space="preserve">
+    <value>{0} ou {1}</value>
+  </data>
+  <data name="JourneyStatusList" xml:space="preserve">
+    <value>{0} ou {1}</value>
   </data>
   <data name="InvalidAmount" xml:space="preserve">
     <value>Le montant peut comporter au maximum {0} chiffres avant la virgule et {1} après.</value>

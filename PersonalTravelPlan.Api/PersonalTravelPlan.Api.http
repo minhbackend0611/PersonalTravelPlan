@@ -73,6 +73,12 @@ Accept: application/json
 GET {{BaseUrl}}/api/journeys?status=Planning&countryId={{VietnamId}}&currencyId={{VndId}}
 Accept: application/json
 
+### List with an invalid journey status (400)
+# Expect a French Status error listing Planning, InProgress, and Finished.
+GET {{BaseUrl}}/api/journeys?status=Unknown
+Accept: application/problem+json
+Accept-Language: fr
+
 ### Filter journeys by start date, end date, and amount ranges (200)
 # Each range includes both bounds. The successful Create example matches all three ranges.
 GET {{BaseUrl}}/api/journeys?startDateFrom=2027-06-01&startDateTo=2027-06-05&endDateFrom=2027-06-07&endDateTo=2027-06-30&amountFrom=1000000&amountTo=3000000

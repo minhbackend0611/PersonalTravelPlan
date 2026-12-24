@@ -6,7 +6,6 @@ using PersonalTravelPlan.Data.Queries;
 namespace PersonalTravelPlan.Business.Validation;
 
 internal static class JourneyListQueryValidator {
-    private const int MAX_PAGE_SIZE = 100;
     private const string INVALID_FILTER_RANGE = "InvalidFilterRange";
 
     internal static JourneyListCriteria ValidateAndBuildCriteria(JourneyListRequest request) {
@@ -33,7 +32,7 @@ internal static class JourneyListQueryValidator {
             errors.Add(nameof(request.Page), "InvalidPageNumber");
         }
 
-        if (request.PageSize is < 1 or > MAX_PAGE_SIZE) {
+        if (request.PageSize is < JourneyListRequest.MIN_PAGE_SIZE or > JourneyListRequest.MAX_PAGE_SIZE) {
             errors.Add(nameof(request.PageSize), "InvalidPageSize");
         }
 

@@ -3,6 +3,10 @@ using System.ComponentModel.DataAnnotations;
 namespace PersonalTravelPlan.Business.DTOs;
 
 public sealed class JourneyListRequest {
+    public const int MIN_PAGE_SIZE = 1;
+    public const int MAX_PAGE_SIZE = 100;
+
+    private const int DEFAULT_PAGE_SIZE = 5;
     private const int MAX_SEARCH_LENGTH = 2000;
     private const string MAXIMUM_LENGTH = "MaximumLength";
 
@@ -76,5 +80,5 @@ public sealed class JourneyListRequest {
     public int PageSize {
         get;
         set;
-    } = 5;
+    } = DEFAULT_PAGE_SIZE;
 }

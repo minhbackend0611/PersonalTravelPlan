@@ -76,4 +76,13 @@ public sealed class JourneysController : ControllerBase {
 
         return Ok(ApiResponse.From(journey));
     }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteAsync(
+        int id,
+        CancellationToken cancellationToken) {
+        await m_journeyService.DeleteJourneyAsync(id, cancellationToken);
+
+        return NoContent();
+    }
 }

@@ -24,6 +24,9 @@
   <data name="JourneyNotFound" xml:space="preserve">
     <value>The selected journey does not exist.</value>
   </data>
+  <data name="JourneyDeletionNotAllowed" xml:space="preserve">
+    <value>Only journeys in Planning status can be deleted.</value>
+  </data>
   <data name="MethodNotAllowed" xml:space="preserve">
     <value>Method not allowed</value>
   </data>

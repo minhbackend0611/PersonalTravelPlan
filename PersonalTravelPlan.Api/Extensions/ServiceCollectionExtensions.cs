@@ -93,7 +93,11 @@ namespace PersonalTravelPlan.Api.Extensions {
 
         public static IServiceCollection AddPersonalTravelPlanErrorHandling(
             this IServiceCollection services) {
-            services.AddExceptionHandler<GlobalExceptionHandler>();
+            services.AddExceptionHandler<BusinessExceptionHandler>();
+            services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
+
+            // The fallback matches any exception, so register it last.
+            services.AddExceptionHandler<UnexpectedExceptionHandler>();
 
             services.AddProblemDetails(options => {
                 options.CustomizeProblemDetails = ApiErrorResponses.LocalizeProblemDetails;

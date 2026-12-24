@@ -93,9 +93,6 @@ public sealed class JourneyService : IJourneyService {
         ApplyJourneyDetails(journey, details);
         journey.UpdatedAtUtc = DateTime.UtcNow;
 
-        // Ensure SQL Server checks RowVersion even when only the join rows change.
-        m_journeyRepository.MarkUpdatedAtModified(journey);
-
         try {
             await m_unitOfWork.SaveChangesAsync(cancellationToken);
         } catch (DbUpdateConcurrencyException exception) {

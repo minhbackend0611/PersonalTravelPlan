@@ -19,7 +19,5 @@ namespace PersonalTravelPlan.Data.Abstractions {
             CancellationToken cancellationToken);
 
         void Add(Journey journey);
-
-        void MarkUpdatedAtModified(Journey journey);
     }
 }

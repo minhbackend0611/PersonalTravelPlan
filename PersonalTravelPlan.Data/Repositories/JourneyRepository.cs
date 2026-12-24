@@ -79,12 +79,6 @@ public sealed class JourneyRepository : IJourneyRepository {
         m_context.Journeys.Add(journey);
     }
 
-    public void MarkUpdatedAtModified(Journey journey) {
-        m_context.Entry(journey)
-            .Property(entity => entity.UpdatedAtUtc)
-            .IsModified = true;
-    }
-
     private static IQueryable<Journey> ApplyFilters(
         IQueryable<Journey> query,
         JourneyListCriteria criteria) {

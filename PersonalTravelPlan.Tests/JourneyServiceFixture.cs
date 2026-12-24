@@ -1,8 +1,11 @@
 using AutoMapper;
 using NSubstitute;
+using NUnit.Framework;
 using PersonalTravelPlan.Business.Services;
 using PersonalTravelPlan.Business.Validation;
 using PersonalTravelPlan.Data.Abstractions;
+
+[assembly: FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 
 namespace PersonalTravelPlan.Tests;
 

@@ -4,17 +4,16 @@ using PersonalTravelPlan.Business.Exceptions;
 using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Data.Enums;
 using PersonalTravelPlan.Data.Queries;
-using Xunit;
+using NUnit.Framework;
 
 namespace PersonalTravelPlan.Tests;
 
 public sealed class JourneyListTests {
     private readonly JourneyServiceFixture m_fixture = new();
 
-    [Theory]
-    [InlineData(null, null)]
-    [InlineData(10, null)]
-    [InlineData(null, 20)]
+    [TestCase(null, null)]
+    [TestCase(10, null)]
+    [TestCase(null, 20)]
     public async Task ListAllowsMissingAndOneSidedFilters(int? lower, int? upper) {
         var request = new JourneyListRequest { AmountFrom = lower, AmountTo = upper };
         m_fixture.Journeys.GetPageAsync(Arg.Any<JourneyListCriteria>(), Arg.Any<CancellationToken>())
@@ -23,10 +22,10 @@ public sealed class JourneyListTests {
 
         var page = await m_fixture.Service.GetJourneysAsync(request, CancellationToken.None);
 
-        Assert.Empty(page.Items);
-        Assert.Equal(1, page.Page);
-        Assert.Equal(5, page.PageSize);
-        Assert.Equal(0, page.TotalPages);
+        Assert.That(page.Items, Is.Empty);
+        Assert.That(page.Page, Is.EqualTo(1));
+        Assert.That(page.PageSize, Is.EqualTo(5));
+        Assert.That(page.TotalPages, Is.Zero);
         await m_fixture.Journeys.Received(1).GetPageAsync(
             Arg.Is<JourneyListCriteria>(criteria => criteria.AmountFrom == lower
                 && criteria.AmountTo == upper
@@ -35,7 +34,7 @@ public sealed class JourneyListTests {
             CancellationToken.None);
     }
 
-    [Fact]
+    [Test]
     public async Task ListPassesCriteriaAndRoundsUpTheTotalPages() {
         var request = new JourneyListRequest {
             Search = " Weekend ",
@@ -52,11 +51,11 @@ public sealed class JourneyListTests {
 
         var page = await m_fixture.Service.GetJourneysAsync(request, CancellationToken.None);
 
-        Assert.Equal(3, Assert.Single(page.Items).Id);
-        Assert.Equal(2, page.Page);
-        Assert.Equal(2, page.PageSize);
-        Assert.Equal(3, page.TotalCount);
-        Assert.Equal(2, page.TotalPages);
+        Assert.That(page.Items.Select(item => item.Id), Is.EqualTo(new[] { 3 }));
+        Assert.That(page.Page, Is.EqualTo(2));
+        Assert.That(page.PageSize, Is.EqualTo(2));
+        Assert.That(page.TotalCount, Is.EqualTo(3));
+        Assert.That(page.TotalPages, Is.EqualTo(2));
         await m_fixture.Journeys.Received(1).GetPageAsync(
             Arg.Is<JourneyListCriteria>(criteria => criteria.Search == "Weekend"
                 && criteria.Status == JourneyStatus.Planning
@@ -67,14 +66,14 @@ public sealed class JourneyListTests {
             CancellationToken.None);
     }
 
-    [Fact]
+    [Test]
     public async Task ListRejectsReversedRangeBeforeQuerying() {
         var request = new JourneyListRequest { AmountFrom = 20, AmountTo = 10 };
 
-        var error = await Assert.ThrowsAsync<JourneyListQueryException>(() =>
+        var error = Assert.ThrowsAsync<JourneyListQueryException>(() =>
             m_fixture.Service.GetJourneysAsync(request, CancellationToken.None));
 
-        Assert.Equal(nameof(ApiMessages.InvalidFilterRange), error.Errors[nameof(request.AmountTo)]);
+        Assert.That(error!.Errors[nameof(request.AmountTo)], Is.EqualTo(nameof(ApiMessages.InvalidFilterRange)));
         await m_fixture.Journeys.DidNotReceive().GetPageAsync(
             Arg.Any<JourneyListCriteria>(), Arg.Any<CancellationToken>());
     }

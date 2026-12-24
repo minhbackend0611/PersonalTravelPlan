@@ -109,7 +109,7 @@
     <value>Status must be Planning, InProgress, or Finished.</value>
   </data>
   <data name="InvalidAmount" xml:space="preserve">
-    <value>Amount can have at most 16 digits before the decimal point and at most 2 decimal places.</value>
+    <value>Amount can have at most {0} digits before the decimal point and at most {1} decimal places.</value>
   </data>
   <data name="Search" xml:space="preserve">
     <value>Search</value>

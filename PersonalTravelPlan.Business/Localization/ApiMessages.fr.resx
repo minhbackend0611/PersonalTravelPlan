@@ -109,7 +109,7 @@
     <value>Le statut doit être Planning, InProgress ou Finished.</value>
   </data>
   <data name="InvalidAmount" xml:space="preserve">
-    <value>Le montant peut comporter au maximum 16 chiffres avant la virgule et 2 après.</value>
+    <value>Le montant peut comporter au maximum {0} chiffres avant la virgule et {1} après.</value>
   </data>
   <data name="Search" xml:space="preserve">
     <value>Recherche</value>

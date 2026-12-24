@@ -4,10 +4,21 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
 using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Data.Entities;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
 internal static class ApiErrorResponses {
+    internal static string LocalizeValidationMessage(
+        IStringLocalizer<ApiMessages> messages,
+        string key) {
+        if (key == nameof(ApiMessages.InvalidAmount)) {
+            return messages[key, JourneyLimits.AMOUNT_INTEGER_DIGITS, JourneyLimits.AMOUNT_SCALE].Value;
+        }
+
+        return messages[key].Value;
+    }
+
     internal static void LocalizeInputErrors(ActionContext context) {
         var messages = context.HttpContext.RequestServices
             .GetRequiredService<IStringLocalizer<ApiMessages>>();

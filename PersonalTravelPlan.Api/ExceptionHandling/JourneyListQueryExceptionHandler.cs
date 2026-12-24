@@ -24,7 +24,7 @@ public sealed class JourneyListQueryExceptionHandler : ExceptionHandler<JourneyL
                         error.Value,
                         JourneyListRequest.MIN_PAGE_SIZE,
                         JourneyListRequest.MAX_PAGE_SIZE].Value
-                    : m_messages[error.Value].Value
+                    : ApiErrorResponses.LocalizeValidationMessage(m_messages, error.Value)
             });
         var result = Results.ValidationProblem(
             errors,

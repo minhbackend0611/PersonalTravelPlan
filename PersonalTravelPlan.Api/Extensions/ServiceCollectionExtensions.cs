@@ -93,15 +93,7 @@ namespace PersonalTravelPlan.Api.Extensions {
 
         public static IServiceCollection AddPersonalTravelPlanErrorHandling(
             this IServiceCollection services) {
-            services.AddExceptionHandler<JourneyListQueryExceptionHandler>();
-            services.AddExceptionHandler<JourneyValidationExceptionHandler>();
-            services.AddExceptionHandler<JourneyNotFoundExceptionHandler>();
-            services.AddExceptionHandler<JourneyVersionMismatchExceptionHandler>();
-            services.AddExceptionHandler<CountryNotFoundExceptionHandler>();
-            services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
-
-            // This handler matches every exception type, so it must be registered last.
-            services.AddExceptionHandler<UnexpectedExceptionHandler>();
+            services.AddExceptionHandler<GlobalExceptionHandler>();
 
             services.AddProblemDetails(options => {
                 options.CustomizeProblemDetails = ApiErrorResponses.LocalizeProblemDetails;

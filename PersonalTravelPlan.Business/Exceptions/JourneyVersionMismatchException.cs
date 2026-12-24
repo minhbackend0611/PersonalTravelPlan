@@ -1,7 +1,14 @@
+using System.Net;
+using PersonalTravelPlan.Business.Localization;
+
 namespace PersonalTravelPlan.Business.Exceptions;
 
-public sealed class JourneyVersionMismatchException : Exception {
+public sealed class JourneyVersionMismatchException : BusinessException {
     public JourneyVersionMismatchException(int journeyId, Exception? innerException = null)
-        : base($"The version of journey {journeyId} no longer matches.", innerException) {
+        : base(
+            HttpStatusCode.Conflict,
+            nameof(ApiMessages.JourneyVersionMismatch),
+            $"The version of journey {journeyId} no longer matches.",
+            innerException: innerException) {
     }
 }

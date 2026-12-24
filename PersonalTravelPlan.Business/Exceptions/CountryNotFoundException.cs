@@ -1,8 +1,15 @@
+using System.Net;
+using PersonalTravelPlan.Business.Localization;
+
 namespace PersonalTravelPlan.Business.Exceptions;
 
-public sealed class CountryNotFoundException : Exception {
+public sealed class CountryNotFoundException : BusinessException {
     public CountryNotFoundException(int countryId)
-        : base($"Country {countryId} was not found.") {
+        : base(
+            HttpStatusCode.NotFound,
+            nameof(ApiMessages.NotFound),
+            $"Country {countryId} was not found.",
+            detailKey: nameof(ApiMessages.CountryNotFound)) {
         CountryId = countryId;
     }
 

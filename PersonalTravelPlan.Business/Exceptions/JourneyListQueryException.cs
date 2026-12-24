@@ -1,14 +1,14 @@
-using System.Collections.ObjectModel;
+using System.Net;
+using PersonalTravelPlan.Business.Localization;
 
 namespace PersonalTravelPlan.Business.Exceptions;
 
-public sealed class JourneyListQueryException : Exception {
+public sealed class JourneyListQueryException : BusinessException {
     public JourneyListQueryException(IReadOnlyDictionary<string, string> errors)
-        : base("Journey list query is invalid.") {
-        Errors = new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(errors));
-    }
-
-    public IReadOnlyDictionary<string, string> Errors {
-        get;
+        : base(
+            HttpStatusCode.BadRequest,
+            nameof(ApiMessages.ValidationFailed),
+            "Journey list query is invalid.",
+            errors: errors) {
     }
 }

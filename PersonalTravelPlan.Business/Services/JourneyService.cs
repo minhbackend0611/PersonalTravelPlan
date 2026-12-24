@@ -31,20 +31,19 @@ public sealed class JourneyService : IJourneyService {
         return m_journeyRepository.CountAsync(cancellationToken);
     }
 
-    public async Task<JourneyListDto> GetJourneysAsync(
+    public async Task<PagedResult<JourneyListItemDto>> GetJourneysAsync(
         JourneyListRequest request,
         CancellationToken cancellationToken) {
         var criteria = JourneyListQueryValidator.ValidateAndBuildCriteria(request);
         var (items, totalCount) = await m_journeyRepository
             .GetPageAsync(criteria, cancellationToken);
 
-        return new JourneyListDto {
-            Items = m_mapper.Map<JourneyListItemDto[]>(items),
-            Page = criteria.Page,
-            PageSize = criteria.PageSize,
-            TotalCount = totalCount,
-            TotalPages = (int)Math.Ceiling((double)totalCount / criteria.PageSize)
-        };
+        return new PagedResult<JourneyListItemDto>(
+            Items: m_mapper.Map<JourneyListItemDto[]>(items),
+            Page: criteria.Page,
+            PageSize: criteria.PageSize,
+            TotalCount: totalCount,
+            TotalPages: (int)Math.Ceiling((double)totalCount / criteria.PageSize));
     }
 
     public async Task<JourneyDetailsDto> GetJourneyByIdAsync(

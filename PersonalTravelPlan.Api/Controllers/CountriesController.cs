@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalTravelPlan.Api.Responses;
 using PersonalTravelPlan.Business.Abstractions;
-using PersonalTravelPlan.Business.DTOs;
 
 namespace PersonalTravelPlan.Api.Controllers;
 
@@ -14,19 +14,19 @@ public sealed class CountriesController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<CountryDto>>> GetCountriesAsync(
+    public async Task<IActionResult> GetCountriesAsync(
         CancellationToken cancellationToken) {
         var countries = await m_referenceDataService.GetCountriesAsync(cancellationToken);
 
-        return Ok(countries);
+        return Ok(ApiResponse.From(countries));
     }
 
     [HttpGet("{id:int}/places")]
-    public async Task<ActionResult<IReadOnlyList<PlaceDto>>> GetPlacesAsync(
+    public async Task<IActionResult> GetPlacesAsync(
         int id,
         CancellationToken cancellationToken) {
         var places = await m_referenceDataService.GetPlacesByCountryAsync(id, cancellationToken);
 
-        return Ok(places);
+        return Ok(ApiResponse.From(places));
     }
 }

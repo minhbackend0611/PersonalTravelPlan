@@ -16,23 +16,22 @@ public sealed class JourneyWriteValidator {
         m_referenceDataRepository = referenceDataRepository;
     }
 
+    internal static void ValidateRequest(JourneyWriteRequest request) {
+        var errors = JourneyValidationRules.GetAnnotationErrors(request);
+        if (errors.Count > 0) {
+            throw new JourneyValidationException(errors);
+        }
+    }
+
     internal async Task<(int CountryId, DateOnly StartDate, JourneyStatus Status,
         int? Days, int? Nights, HashSet<int> PlaceIds)> ValidateAsync(
         JourneyWriteRequest request,
         CancellationToken cancellationToken) {
         var errors = new Dictionary<string, string>();
 
-        if (request.CountryId is not int countryId || request.StartDate is not DateOnly startDate) {
-            if (!request.CountryId.HasValue) {
-                errors.Add(nameof(request.CountryId), nameof(ApiMessages.MissingRequiredFields));
-            }
-
-            if (!request.StartDate.HasValue) {
-                errors.Add(nameof(request.StartDate), nameof(ApiMessages.MissingRequiredFields));
-            }
-
-            throw new JourneyValidationException(errors);
-        }
+        // The service validates required request fields before checking business rules.
+        int countryId = request.CountryId!.Value;
+        DateOnly startDate = request.StartDate!.Value;
 
         if (!JourneyValidationRules.TryResolveEnum(request.Status, out JourneyStatus status)) {
             errors.Add(nameof(request.Status), nameof(ApiMessages.InvalidJourneyStatus));

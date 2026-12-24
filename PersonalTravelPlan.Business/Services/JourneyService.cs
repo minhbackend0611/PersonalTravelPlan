@@ -64,7 +64,8 @@ public sealed class JourneyService : IJourneyService {
         CreateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = new Journey();
-        await ApplyJourneyDetailsAsync(journey, request, cancellationToken);
+        var details = await m_writeValidator.ValidateAsync(request, cancellationToken);
+        ApplyJourneyDetails(journey, details);
         journey.CreatedAtUtc = DateTime.UtcNow;
         m_journeyRepository.Add(journey);
 
@@ -88,7 +89,8 @@ public sealed class JourneyService : IJourneyService {
             throw new JourneyVersionMismatchException(id);
         }
 
-        await ApplyJourneyDetailsAsync(journey, request, cancellationToken);
+        var details = await m_writeValidator.ValidateAsync(request, cancellationToken);
+        ApplyJourneyDetails(journey, details);
         journey.UpdatedAtUtc = DateTime.UtcNow;
 
         // Ensure SQL Server checks RowVersion even when only the join rows change.
@@ -103,23 +105,19 @@ public sealed class JourneyService : IJourneyService {
         return m_mapper.Map<JourneyDetailsDto>(journey);
     }
 
-    private async Task ApplyJourneyDetailsAsync(
-        Journey journey,
-        JourneyWriteRequest request,
-        CancellationToken cancellationToken) {
-        var validated = await m_writeValidator.ValidateAsync(request, cancellationToken);
-        var newPlaceIds = validated.PlaceIds;
+    private static void ApplyJourneyDetails(Journey journey, ValidatedJourneyDetails details) {
+        var newPlaceIds = details.PlaceIds.ToHashSet();
 
-        journey.Name = request.Name.Trim();
-        journey.Description = request.Description.Trim();
-        journey.CountryId = validated.CountryId;
-        journey.StartDate = validated.StartDate;
-        journey.EndDate = request.EndDate;
-        journey.CurrencyId = request.CurrencyId;
-        journey.Amount = request.Amount;
-        journey.DurationDays = validated.Days;
-        journey.DurationNights = validated.Nights;
-        journey.Status = validated.Status;
+        journey.Name = details.Name;
+        journey.Description = details.Description;
+        journey.CountryId = details.CountryId;
+        journey.StartDate = details.StartDate;
+        journey.EndDate = details.EndDate;
+        journey.CurrencyId = details.CurrencyId;
+        journey.Amount = details.Amount;
+        journey.DurationDays = details.DurationDays;
+        journey.DurationNights = details.DurationNights;
+        journey.Status = details.Status;
 
         foreach (var journeyPlace in journey.JourneyPlaces.ToArray()) {
             if (!newPlaceIds.Remove(journeyPlace.PlaceId)) {

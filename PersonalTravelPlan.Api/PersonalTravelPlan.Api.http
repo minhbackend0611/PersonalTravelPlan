@@ -115,9 +115,22 @@ Accept: application/problem+json
 Accept-Language: fr
 
 ### List with an invalid date format (400)
-# MVC model binding rejects this query before the controller runs.
+# Expect a French StartDateFrom error from MVC model binding.
 GET {{BaseUrl}}/api/journeys?startDateFrom=not-a-date
 Accept: application/problem+json
+Accept-Language: fr
+
+### List with an empty page size (400)
+# Expect a French PageSize error from MVC model binding.
+GET {{BaseUrl}}/api/journeys?pageSize=
+Accept: application/problem+json
+Accept-Language: fr
+
+### List with empty sorting values (400)
+# Expect French required-field errors for SortBy and SortDirection.
+GET {{BaseUrl}}/api/journeys?sortBy=&sortDirection=
+Accept: application/problem+json
+Accept-Language: fr
 
 ### Get an existing journey (200)
 # Set @JourneyId to an existing ID. Expect details with a version in the body.
@@ -184,11 +197,11 @@ Content-Length: 0
 Accept: application/problem+json
 
 ### Create with JSON null to test the required body (400)
-# The JSON formatter reads null as no model. Expect errors[""] with the French required-body message.
+# Expect French messages in errors[""] and errors["request"].
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
-Accept-Language: en
+Accept-Language: fr
 
 null
 

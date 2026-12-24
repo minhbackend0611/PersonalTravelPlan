@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
+using PersonalTravelPlan.Business.Localization;
 
 namespace PersonalTravelPlan.Api.Controllers;
 
@@ -48,7 +50,9 @@ public sealed class JourneysController : ControllerBase {
 
     [HttpPost]
     public async Task<ActionResult<JourneyDetailsDto>> CreateAsync(
-        [FromBody] CreateJourneyRequest request,
+        [FromBody]
+        [Required(AllowEmptyStrings = true, ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        CreateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
             .CreateJourneyAsync(request, cancellationToken);
@@ -62,7 +66,9 @@ public sealed class JourneysController : ControllerBase {
     [HttpPut("{id:int}")]
     public async Task<ActionResult<JourneyDetailsDto>> UpdateAsync(
         int id,
-        [FromBody] UpdateJourneyRequest request,
+        [FromBody]
+        [Required(AllowEmptyStrings = true, ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        UpdateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
             .UpdateJourneyAsync(id, request, cancellationToken);

@@ -45,6 +45,15 @@
   <data name="InvalidInputValue" xml:space="preserve">
     <value>The input has an invalid format or value.</value>
   </data>
+  <data name="ModelBindingInvalidPropertyValue" xml:space="preserve">
+    <value>The value '{0}' is not valid for {1}.</value>
+  </data>
+  <data name="ModelBindingInvalidValue" xml:space="preserve">
+    <value>The value '{0}' is invalid.</value>
+  </data>
+  <data name="MvcRequiredField" xml:space="preserve">
+    <value>The {0} field is required.</value>
+  </data>
   <data name="RequiredField" xml:space="preserve">
     <value>{0} is required.</value>
   </data>

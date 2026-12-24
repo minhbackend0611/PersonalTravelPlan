@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using PersonalTravelPlan.Api.ExceptionHandling;
-using PersonalTravelPlan.Api.Localization;
 using PersonalTravelPlan.Business.Abstractions;
+using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Business.Mappings;
 using PersonalTravelPlan.Business.Services;
 using PersonalTravelPlan.Business.Validation;
@@ -47,9 +47,7 @@ namespace PersonalTravelPlan.Api.Extensions {
 
         public static IServiceCollection AddPersonalTravelPlanLocalization(
             this IServiceCollection services) {
-            services.AddLocalization(options => {
-                options.ResourcesPath = "Resources";
-            });
+            services.AddLocalization();
 
             services.Configure<RequestLocalizationOptions>(options => {
                 options.SetDefaultCulture("en")
@@ -82,7 +80,8 @@ namespace PersonalTravelPlan.Api.Extensions {
             services.AddOptions<MvcOptions>()
                 .Configure<IStringLocalizer<ApiMessages>>((options, messages) => {
                     options.ModelBindingMessageProvider
-                        .SetMissingRequestBodyRequiredValueAccessor(() => messages["RequestBodyRequired"]);
+                        .SetMissingRequestBodyRequiredValueAccessor(
+                            () => messages[nameof(ApiMessages.RequestBodyRequired)]);
                 });
 
             return services;

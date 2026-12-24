@@ -1,12 +1,13 @@
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
+using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Data.Enums;
 using PersonalTravelPlan.Data.Queries;
 
 namespace PersonalTravelPlan.Business.Validation;
 
 internal static class JourneyListQueryValidator {
-    private const string INVALID_FILTER_RANGE = "InvalidFilterRange";
+    private const string INVALID_FILTER_RANGE = nameof(ApiMessages.InvalidFilterRange);
 
     internal static JourneyListCriteria ValidateAndBuildCriteria(JourneyListRequest request) {
         var errors = new Dictionary<string, string>();
@@ -15,41 +16,41 @@ internal static class JourneyListQueryValidator {
             if (JourneyValidationRules.TryResolveEnum(statusText, out JourneyStatus parsedStatus)) {
                 status = parsedStatus;
             } else {
-                errors.Add(nameof(request.Status), "InvalidJourneyStatus");
+                errors.Add(nameof(request.Status), nameof(ApiMessages.InvalidJourneyStatus));
             }
         }
 
         if (!JourneyValidationRules.TryResolveEnum(request.SortBy, out JourneySortField sortBy)) {
-            errors.Add(nameof(request.SortBy), "InvalidJourneySortField");
+            errors.Add(nameof(request.SortBy), nameof(ApiMessages.InvalidJourneySortField));
         }
 
         bool sortDescending = string.Equals(request.SortDirection, "desc", StringComparison.OrdinalIgnoreCase);
         if (!sortDescending && !string.Equals(request.SortDirection, "asc", StringComparison.OrdinalIgnoreCase)) {
-            errors.Add(nameof(request.SortDirection), "InvalidSortDirection");
+            errors.Add(nameof(request.SortDirection), nameof(ApiMessages.InvalidSortDirection));
         }
 
         if (request.Page < 1) {
-            errors.Add(nameof(request.Page), "InvalidPageNumber");
+            errors.Add(nameof(request.Page), nameof(ApiMessages.InvalidPageNumber));
         }
 
         if (request.PageSize is < JourneyListRequest.MIN_PAGE_SIZE or > JourneyListRequest.MAX_PAGE_SIZE) {
-            errors.Add(nameof(request.PageSize), "InvalidPageSize");
+            errors.Add(nameof(request.PageSize), nameof(ApiMessages.InvalidPageSize));
         }
 
         if (request.CountryId is <= 0) {
-            errors.Add(nameof(request.CountryId), "InvalidInputValue");
+            errors.Add(nameof(request.CountryId), nameof(ApiMessages.InvalidInputValue));
         }
 
         if (request.CurrencyId is <= 0) {
-            errors.Add(nameof(request.CurrencyId), "InvalidInputValue");
+            errors.Add(nameof(request.CurrencyId), nameof(ApiMessages.InvalidInputValue));
         }
 
         if (request.AmountFrom is decimal amountFrom && !JourneyValidationRules.IsValidAmount(amountFrom)) {
-            errors.Add(nameof(request.AmountFrom), "InvalidAmount");
+            errors.Add(nameof(request.AmountFrom), nameof(ApiMessages.InvalidAmount));
         }
 
         if (request.AmountTo is decimal amountTo && !JourneyValidationRules.IsValidAmount(amountTo)) {
-            errors.Add(nameof(request.AmountTo), "InvalidAmount");
+            errors.Add(nameof(request.AmountTo), nameof(ApiMessages.InvalidAmount));
         }
 
         if (request.AmountFrom > request.AmountTo) {

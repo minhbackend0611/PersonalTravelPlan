@@ -14,20 +14,13 @@ public sealed class JourneyWriteValidator {
         m_referenceDataRepository = referenceDataRepository;
     }
 
-    internal static void ValidateRequest(JourneyWriteRequest request) {
-        var errors = JourneyValidationRules.GetAnnotationErrors(request);
-        if (errors.Count > 0) {
-            throw new JourneyValidationException(errors);
-        }
-    }
-
     internal async Task<(int CountryId, DateOnly StartDate, JourneyStatus Status,
         int? Days, int? Nights, HashSet<int> PlaceIds)> ValidateAsync(
         JourneyWriteRequest request,
         CancellationToken cancellationToken) {
         var errors = new Dictionary<string, string>();
 
-        // The service validates required request fields before checking business rules.
+        // MVC validates required request fields before the service runs.
         int countryId = request.CountryId!.Value;
         DateOnly startDate = request.StartDate!.Value;
 

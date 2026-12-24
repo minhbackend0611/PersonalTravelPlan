@@ -63,7 +63,6 @@ public sealed class JourneyService : IJourneyService {
     public async Task<JourneyDetailsDto> CreateJourneyAsync(
         CreateJourneyRequest request,
         CancellationToken cancellationToken) {
-        JourneyWriteValidator.ValidateRequest(request);
         var journey = new Journey();
         await ApplyJourneyDetailsAsync(journey, request, cancellationToken);
         journey.CreatedAtUtc = DateTime.UtcNow;
@@ -78,7 +77,6 @@ public sealed class JourneyService : IJourneyService {
         int id,
         UpdateJourneyRequest request,
         CancellationToken cancellationToken) {
-        JourneyWriteValidator.ValidateRequest(request);
         var journey = await m_journeyRepository
             .GetByIdForUpdateAsync(id, cancellationToken);
 

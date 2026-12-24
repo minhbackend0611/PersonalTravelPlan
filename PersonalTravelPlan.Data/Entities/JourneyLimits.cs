@@ -9,6 +9,7 @@ public static class JourneyLimits {
     public const int AMOUNT_PRECISION = 18;
     public const int AMOUNT_SCALE = 2;
     public const int AMOUNT_INTEGER_DIGITS = AMOUNT_PRECISION - AMOUNT_SCALE;
+    public const int MAX_DAY_NIGHT_DIFFERENCE = 1;
 
     public static decimal AmountExclusiveUpperBound {
         get;

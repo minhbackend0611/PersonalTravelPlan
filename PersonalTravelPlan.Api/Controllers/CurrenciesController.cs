@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using PersonalTravelPlan.Api.Responses;
 using PersonalTravelPlan.Business.Abstractions;
-using PersonalTravelPlan.Business.DTOs;
 
 namespace PersonalTravelPlan.Api.Controllers;
 
@@ -14,10 +14,10 @@ public sealed class CurrenciesController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<CurrencyDto>>> GetCurrenciesAsync(
+    public async Task<IActionResult> GetCurrenciesAsync(
         CancellationToken cancellationToken) {
         var currencies = await m_referenceDataService.GetCurrenciesAsync(cancellationToken);
 
-        return Ok(currencies);
+        return Ok(ApiResponse.From(currencies));
     }
 }

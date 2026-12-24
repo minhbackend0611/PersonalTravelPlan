@@ -6,7 +6,7 @@ public interface IJourneyService {
     Task<int> GetJourneyCountAsync(
         CancellationToken cancellationToken);
 
-    Task<JourneyListDto> GetJourneysAsync(
+    Task<PagedResult<JourneyListItemDto>> GetJourneysAsync(
         JourneyListRequest request,
         CancellationToken cancellationToken);
 

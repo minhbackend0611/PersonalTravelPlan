@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using PersonalTravelPlan.Api.Responses;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Localization;
@@ -18,13 +19,13 @@ public sealed class JourneysController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<ActionResult<JourneyListDto>> GetListAsync(
+    public async Task<IActionResult> GetListAsync(
         [FromQuery] JourneyListRequest request,
         CancellationToken cancellationToken) {
         var journeys = await m_journeyService
             .GetJourneysAsync(request, cancellationToken);
 
-        return Ok(journeys);
+        return Ok(ApiResponse.FromPage(journeys));
     }
 
     [HttpGet("count")]
@@ -33,23 +34,23 @@ public sealed class JourneysController : ControllerBase {
         int count = await m_journeyService
             .GetJourneyCountAsync(cancellationToken);
 
-        return Ok(new {
+        return Ok(ApiResponse.From(new {
             TotalCount = count
-        });
+        }));
     }
 
     [HttpGet("{id:int}", Name = GET_JOURNEY_BY_ID_ROUTE)]
-    public async Task<ActionResult<JourneyDetailsDto>> GetByIdAsync(
+    public async Task<IActionResult> GetByIdAsync(
         int id,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
             .GetJourneyByIdAsync(id, cancellationToken);
 
-        return Ok(journey);
+        return Ok(ApiResponse.From(journey));
     }
 
     [HttpPost]
-    public async Task<ActionResult<JourneyDetailsDto>> CreateAsync(
+    public async Task<IActionResult> CreateAsync(
         [FromBody]
         [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
         CreateJourneyRequest request,
@@ -60,11 +61,11 @@ public sealed class JourneysController : ControllerBase {
         return CreatedAtRoute(
             GET_JOURNEY_BY_ID_ROUTE,
             new { id = journey.Id },
-            journey);
+            ApiResponse.From(journey));
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<JourneyDetailsDto>> UpdateAsync(
+    public async Task<IActionResult> UpdateAsync(
         int id,
         [FromBody]
         [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
@@ -73,6 +74,6 @@ public sealed class JourneysController : ControllerBase {
         var journey = await m_journeyService
             .UpdateJourneyAsync(id, request, cancellationToken);
 
-        return Ok(journey);
+        return Ok(ApiResponse.From(journey));
     }
 }

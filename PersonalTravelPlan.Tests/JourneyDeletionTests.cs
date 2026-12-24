@@ -67,19 +67,25 @@ public sealed class JourneyDeletionTests {
 
     [Test]
     public async Task BulkDeleteRemovesDistinctPlanningJourneysAndSavesOnce() {
+        int[] requestedIds = [];
+        int[] removedIds = [];
         var journeys = new List<Journey> {
-            new() { Id = 1, Status = JourneyStatus.Planning },
-            new() { Id = 2, Status = JourneyStatus.Planning }
+            new() { Id = 2, Status = JourneyStatus.Planning },
+            new() { Id = 1, Status = JourneyStatus.Planning }
         };
-        m_fixture.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>()).Returns(journeys);
+        m_fixture.Journeys.GetByIdsForDeleteAsync(
+            Arg.Do<int[]>(ids => requestedIds = ids), Arg.Any<CancellationToken>()).Returns(journeys);
+        m_fixture.Journeys.RemoveRange(
+            Arg.Do<IEnumerable<Journey>>(selection => removedIds = selection.Select(journey => journey.Id).ToArray()));
 
         await m_fixture.Service.BulkDeleteJourneysAsync(
-            new BulkDeleteJourneysRequest { JourneyIds = [1, 2, 1] }, CancellationToken.None);
+            new BulkDeleteJourneysRequest { JourneyIds = [2, 1, 2] }, CancellationToken.None);
 
+        Assert.That(requestedIds, Is.EquivalentTo(new[] { 1, 2 }));
+        Assert.That(removedIds, Is.EquivalentTo(new[] { 1, 2 }));
         await m_fixture.Journeys.Received(1).GetByIdsForDeleteAsync(
-            Arg.Is<int[]>(ids => ids.SequenceEqual(new[] { 1, 2 })), CancellationToken.None);
-        m_fixture.Journeys.Received(1).RemoveRange(
-            Arg.Is<IEnumerable<Journey>>(selection => selection.SequenceEqual(journeys)));
+            Arg.Any<int[]>(), CancellationToken.None);
+        m_fixture.Journeys.Received(1).RemoveRange(Arg.Any<IEnumerable<Journey>>());
         await m_fixture.UnitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
     }
 

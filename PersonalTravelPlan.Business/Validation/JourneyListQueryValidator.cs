@@ -10,11 +10,7 @@ internal static class JourneyListQueryValidator {
     private const string INVALID_FILTER_RANGE = nameof(ApiMessages.InvalidFilterRange);
 
     internal static JourneyListCriteria ValidateAndBuildCriteria(JourneyListRequest request) {
-        var errors = JourneyValidationRules.GetAnnotationErrors(request);
-        if (errors.Count > 0) {
-            throw new JourneyListQueryException(errors);
-        }
-
+        var errors = new Dictionary<string, string>();
         JourneyStatus? status = null;
         if (request.Status is string statusText) {
             if (JourneyValidationRules.TryResolveEnum(statusText, out JourneyStatus parsedStatus)) {

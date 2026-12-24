@@ -26,4 +26,8 @@ public interface IJourneyService {
     Task DeleteJourneyAsync(
         int id,
         CancellationToken cancellationToken);
+
+    Task BulkDeleteJourneysAsync(
+        BulkDeleteJourneysRequest request,
+        CancellationToken cancellationToken);
 }

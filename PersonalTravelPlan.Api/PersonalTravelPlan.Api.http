@@ -527,3 +527,77 @@ Accept-Language: fr
 ### Verify the InProgress journey still exists (200)
 GET {{createInProgressForDelete.response.headers.Location}}
 Accept: application/json
+
+### Create the first disposable Planning journey for Bulk Delete (201)
+# @name createBulkDeleteFirst
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+
+{
+    "name": "Bulk Delete test - first",
+    "description": "Disposable Planning journey for the batch.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05"
+}
+
+### Create the second disposable Planning journey for Bulk Delete (201)
+# @name createBulkDeleteSecond
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+
+{
+    "name": "Bulk Delete test - second",
+    "description": "Disposable Planning journey for the batch.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05"
+}
+
+### Reject the whole batch when one journey is InProgress (409)
+# Also run createInProgressForDelete above. Expect both journeys to remain.
+POST {{BaseUrl}}/api/journeys/bulk-delete
+Content-Type: application/json
+Accept: application/problem+json
+Accept-Language: fr
+
+{
+    "journeyIds": [{{createBulkDeleteFirst.response.body.$.data.id}}, {{createInProgressForDelete.response.body.$.data.id}}]
+}
+
+### Reject the whole batch when one journey does not exist (404)
+POST {{BaseUrl}}/api/journeys/bulk-delete
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "journeyIds": [{{createBulkDeleteFirst.response.body.$.data.id}}, {{MissingId}}]
+}
+
+### Verify the first Planning journey still exists after the rejected batches (200)
+GET {{createBulkDeleteFirst.response.headers.Location}}
+Accept: application/json
+
+### Reject an empty selection (400)
+POST {{BaseUrl}}/api/journeys/bulk-delete
+Content-Type: application/json
+Accept: application/problem+json
+
+{
+    "journeyIds": []
+}
+
+### Delete both disposable Planning journeys (204)
+# Expect an empty body. Repeating the first ID still deletes it only once.
+POST {{BaseUrl}}/api/journeys/bulk-delete
+Content-Type: application/json
+
+{
+    "journeyIds": [{{createBulkDeleteFirst.response.body.$.data.id}}, {{createBulkDeleteSecond.response.body.$.data.id}}, {{createBulkDeleteFirst.response.body.$.data.id}}]
+}
+
+### Verify the first Planning journey was deleted (404)
+GET {{createBulkDeleteFirst.response.headers.Location}}
+Accept: application/problem+json
+
+### Verify the second Planning journey was deleted (404)
+GET {{createBulkDeleteSecond.response.headers.Location}}
+Accept: application/problem+json

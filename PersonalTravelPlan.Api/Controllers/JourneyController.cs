@@ -51,7 +51,7 @@ public sealed class JourneysController : ControllerBase {
     [HttpPost]
     public async Task<ActionResult<JourneyDetailsDto>> CreateAsync(
         [FromBody]
-        [Required(AllowEmptyStrings = true, ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
         CreateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
@@ -67,7 +67,7 @@ public sealed class JourneysController : ControllerBase {
     public async Task<ActionResult<JourneyDetailsDto>> UpdateAsync(
         int id,
         [FromBody]
-        [Required(AllowEmptyStrings = true, ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
         UpdateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService

@@ -75,8 +75,20 @@ public sealed class JourneyRepository : IJourneyRepository {
                 cancellationToken);
     }
 
+    public Task<Journey?> GetByIdForDeleteAsync(
+        int id,
+        CancellationToken cancellationToken) {
+        return m_context.Journeys
+            .AsTracking()
+            .SingleOrDefaultAsync(journey => journey.Id == id, cancellationToken);
+    }
+
     public void Add(Journey journey) {
         m_context.Journeys.Add(journey);
+    }
+
+    public void Remove(Journey journey) {
+        m_context.Journeys.Remove(journey);
     }
 
     private static IQueryable<Journey> ApplyFilters(

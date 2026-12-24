@@ -6,6 +6,7 @@ using PersonalTravelPlan.Business.Exceptions;
 using PersonalTravelPlan.Business.Validation;
 using PersonalTravelPlan.Data.Abstractions;
 using PersonalTravelPlan.Data.Entities;
+using PersonalTravelPlan.Data.Enums;
 
 namespace PersonalTravelPlan.Business.Services;
 
@@ -99,6 +100,25 @@ public sealed class JourneyService : IJourneyService {
         }
 
         return m_mapper.Map<JourneyDetailsDto>(journey);
+    }
+
+    public async Task DeleteJourneyAsync(
+        int id,
+        CancellationToken cancellationToken) {
+        var journey = await m_journeyRepository.GetByIdForDeleteAsync(id, cancellationToken)
+            ?? throw new JourneyNotFoundException(id);
+
+        if (journey.Status != JourneyStatus.Planning) {
+            throw new JourneyDeletionNotAllowedException(id, journey.Status);
+        }
+
+        m_journeyRepository.Remove(journey);
+
+        try {
+            await m_unitOfWork.SaveChangesAsync(cancellationToken);
+        } catch (DbUpdateConcurrencyException exception) {
+            throw new JourneyVersionMismatchException(id, exception);
+        }
     }
 
     private static void ApplyJourneyDetails(Journey journey, ValidatedJourneyDetails details) {

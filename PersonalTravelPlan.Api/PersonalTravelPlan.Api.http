@@ -479,3 +479,51 @@ Accept: application/problem+json
     "startDate": "2027-06-05",
     "status": "Planning"
 }
+
+### Create a disposable Planning journey for Delete (201)
+# @name createPlanningForDelete
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+
+{
+    "name": "Delete test - Planning",
+    "description": "Disposable journey for the single-delete test.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "placeIds": [{{VietnamPlaceId}}]
+}
+
+### Delete the disposable Planning journey (204)
+# Run createPlanningForDelete first. Expect an empty response body.
+DELETE {{createPlanningForDelete.response.headers.Location}}
+
+### Verify the deleted journey is gone (404)
+GET {{createPlanningForDelete.response.headers.Location}}
+Accept: application/problem+json
+
+### Delete the same journey again (404)
+DELETE {{createPlanningForDelete.response.headers.Location}}
+Accept: application/problem+json
+
+### Create an InProgress journey for the Delete status guard (201)
+# @name createInProgressForDelete
+POST {{BaseUrl}}/api/journeys
+Content-Type: application/json
+
+{
+    "name": "Delete test - InProgress",
+    "description": "Journey that must remain after a rejected delete.",
+    "countryId": {{VietnamId}},
+    "startDate": "2027-06-05",
+    "status": "InProgress"
+}
+
+### Reject deletion of the InProgress journey (409)
+# Run createInProgressForDelete first. Expect a French ProblemDetails title.
+DELETE {{createInProgressForDelete.response.headers.Location}}
+Accept: application/problem+json
+Accept-Language: fr
+
+### Verify the InProgress journey still exists (200)
+GET {{createInProgressForDelete.response.headers.Location}}
+Accept: application/json

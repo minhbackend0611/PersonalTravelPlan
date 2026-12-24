@@ -18,6 +18,12 @@ namespace PersonalTravelPlan.Data.Abstractions {
             int id,
             CancellationToken cancellationToken);
 
+        Task<Journey?> GetByIdForDeleteAsync(
+            int id,
+            CancellationToken cancellationToken);
+
         void Add(Journey journey);
+
+        void Remove(Journey journey);
     }
 }

@@ -14,8 +14,7 @@ public sealed class JourneyWriteValidator {
         m_referenceDataRepository = referenceDataRepository;
     }
 
-    internal async Task<(int CountryId, DateOnly StartDate, JourneyStatus Status,
-        int? Days, int? Nights, HashSet<int> PlaceIds)> ValidateAsync(
+    internal async Task<ValidatedJourneyDetails> ValidateAsync(
         JourneyWriteRequest request,
         CancellationToken cancellationToken) {
         var errors = new Dictionary<string, string>();
@@ -55,7 +54,18 @@ public sealed class JourneyWriteValidator {
             throw new JourneyValidationException(errors);
         }
 
-        return (countryId, startDate, status, days, nights, newPlaceIds);
+        return new ValidatedJourneyDetails(
+            Name: request.Name.Trim(),
+            Description: request.Description.Trim(),
+            CountryId: countryId,
+            StartDate: startDate,
+            EndDate: request.EndDate,
+            CurrencyId: request.CurrencyId,
+            Amount: request.Amount,
+            DurationDays: days,
+            DurationNights: nights,
+            Status: status,
+            PlaceIds: newPlaceIds);
     }
 
     private async Task ValidateReferencesAsync(

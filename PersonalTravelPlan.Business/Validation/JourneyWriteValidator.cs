@@ -124,10 +124,8 @@ public sealed class JourneyWriteValidator {
 
         int? maximumDuration = dateDifference + 1;
 
-        ValidateDurationValue(days, maximumDuration, nameof(JourneyWriteRequest.DurationDays),
-            nameof(ApiMessages.DurationDayOutsideDateRange), errors);
-        ValidateDurationValue(nights, maximumDuration, nameof(JourneyWriteRequest.DurationNights),
-            nameof(ApiMessages.DurationNightOutsideDateRange), errors);
+        AddDurationError(days, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.DurationDayOutsideDateRange));
+        AddDurationError(nights, nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.DurationNightOutsideDateRange));
 
         if (days is > 0 && nights is > 0
             && Math.Abs((long)days.Value - nights.Value) > JourneyLimits.MAX_DAY_NIGHT_DIFFERENCE) {
@@ -136,20 +134,15 @@ public sealed class JourneyWriteValidator {
         }
 
         return (days, nights);
-    }
 
-    private static void ValidateDurationValue(
-        int? value,
-        int? maximumDuration,
-        string field,
-        string dateRangeError,
-        Dictionary<string, string> errors) {
-        if (value is null) {
-            errors.Add(field, nameof(ApiMessages.IncompleteDuration));
-        } else if (value <= 0) {
-            errors.Add(field, nameof(ApiMessages.DurationMustBePositive));
-        } else if (value > maximumDuration) {
-            errors.Add(field, dateRangeError);
+        void AddDurationError(int? value, string field, string dateRangeError) {
+            if (value is null) {
+                errors.Add(field, nameof(ApiMessages.IncompleteDuration));
+            } else if (value <= 0) {
+                errors.Add(field, nameof(ApiMessages.DurationMustBePositive));
+            } else if (value > maximumDuration) {
+                errors.Add(field, dateRangeError);
+            }
         }
     }
 }

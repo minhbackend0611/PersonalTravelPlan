@@ -1,5 +1,7 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
@@ -11,6 +13,27 @@ using PersonalTravelPlan.Data.Enums;
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
 internal static class ApiErrorResponses {
+    internal static void ApplyRequiredFieldsTitle(ActionContext context, IActionResult result) {
+        if (context is not ActionExecutingContext actionContext
+            || result is not ObjectResult { Value: ValidationProblemDetails problem }
+            || actionContext.ActionArguments.Values.OfType<JourneyWriteRequest>().FirstOrDefault() is not { } request) {
+            return;
+        }
+
+        var services = context.HttpContext.RequestServices;
+        var metadata = services.GetRequiredService<IModelMetadataProvider>().GetMetadataForType(request.GetType());
+        bool hasMissingRequiredField = metadata.Properties.Any(property =>
+            property.PropertyName is { } field
+            && problem.Errors.ContainsKey(field)
+            && property.PropertyGetter is { } getValue
+            && property.ValidatorMetadata.OfType<RequiredAttribute>().Any(rule => !rule.IsValid(getValue(request))));
+
+        if (hasMissingRequiredField) {
+            var messages = services.GetRequiredService<IStringLocalizer<ApiMessages>>();
+            problem.Title = messages[nameof(ApiMessages.MissingRequiredFields)];
+        }
+    }
+
     internal static string LocalizeValidationMessage(
         IStringLocalizer<ApiMessages> messages,
         string key) {

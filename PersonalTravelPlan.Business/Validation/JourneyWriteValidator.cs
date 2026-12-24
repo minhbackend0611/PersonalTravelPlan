@@ -8,8 +8,6 @@ using PersonalTravelPlan.Data.Enums;
 namespace PersonalTravelPlan.Business.Validation;
 
 public sealed class JourneyWriteValidator {
-    private const string INVALID_DURATION = nameof(ApiMessages.InvalidDuration);
-
     private readonly IReferenceDataRepository m_referenceDataRepository;
 
     public JourneyWriteValidator(IReferenceDataRepository referenceDataRepository) {
@@ -126,20 +124,32 @@ public sealed class JourneyWriteValidator {
 
         int? maximumDuration = dateDifference + 1;
 
-        if (days is null or <= 0 || days > maximumDuration) {
-            errors.Add(nameof(JourneyWriteRequest.DurationDays), INVALID_DURATION);
-        }
-
-        if (nights is null or <= 0 || nights > maximumDuration) {
-            errors.Add(nameof(JourneyWriteRequest.DurationNights), INVALID_DURATION);
-        }
+        ValidateDurationValue(days, maximumDuration, nameof(JourneyWriteRequest.DurationDays),
+            nameof(ApiMessages.DurationDayOutsideDateRange), errors);
+        ValidateDurationValue(nights, maximumDuration, nameof(JourneyWriteRequest.DurationNights),
+            nameof(ApiMessages.DurationNightOutsideDateRange), errors);
 
         if (days is > 0 && nights is > 0
             && Math.Abs((long)days.Value - nights.Value) > JourneyLimits.MAX_DAY_NIGHT_DIFFERENCE) {
-            errors.TryAdd(nameof(JourneyWriteRequest.DurationDays), INVALID_DURATION);
-            errors.TryAdd(nameof(JourneyWriteRequest.DurationNights), INVALID_DURATION);
+            errors.TryAdd(nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.InvalidDayNightDifference));
+            errors.TryAdd(nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.InvalidDayNightDifference));
         }
 
         return (days, nights);
+    }
+
+    private static void ValidateDurationValue(
+        int? value,
+        int? maximumDuration,
+        string field,
+        string dateRangeError,
+        Dictionary<string, string> errors) {
+        if (value is null) {
+            errors.Add(field, nameof(ApiMessages.IncompleteDuration));
+        } else if (value <= 0) {
+            errors.Add(field, nameof(ApiMessages.DurationMustBePositive));
+        } else if (value > maximumDuration) {
+            errors.Add(field, dateRangeError);
+        }
     }
 }

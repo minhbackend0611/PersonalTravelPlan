@@ -108,8 +108,20 @@
   <data name="InvalidDateRange" xml:space="preserve">
     <value>End date must be greater than Start date.</value>
   </data>
-  <data name="InvalidDuration" xml:space="preserve">
-    <value>Enter both days and nights, using values greater than zero. They can differ by at most one and cannot exceed the inclusive date range when both dates are provided.</value>
+  <data name="IncompleteDuration" xml:space="preserve">
+    <value>Enter both days and nights.</value>
+  </data>
+  <data name="DurationMustBePositive" xml:space="preserve">
+    <value>Value must be greater than 0.</value>
+  </data>
+  <data name="InvalidDayNightDifference" xml:space="preserve">
+    <value>Value is invalid.</value>
+  </data>
+  <data name="DurationDayOutsideDateRange" xml:space="preserve">
+    <value>Day does not match with Start date and End date.</value>
+  </data>
+  <data name="DurationNightOutsideDateRange" xml:space="preserve">
+    <value>Night does not match with Start date and End date.</value>
   </data>
   <data name="InvalidJourneyStatus" xml:space="preserve">
     <value>Status must be {0}.</value>

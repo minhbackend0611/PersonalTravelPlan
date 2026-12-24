@@ -1,8 +1,7 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using NSubstitute;
+using PersonalTravelPlan.Business.DTOs;
+using PersonalTravelPlan.Business.Exceptions;
 using PersonalTravelPlan.Data.Entities;
 using PersonalTravelPlan.Data.Enums;
 using Xunit;
@@ -10,102 +9,103 @@ using Xunit;
 namespace PersonalTravelPlan.Tests;
 
 public sealed class JourneyDeletionTests {
-    private const string BULK_DELETE_URL = "/api/journeys/bulk-delete";
+    private readonly JourneyServiceFixture m_fixture = new();
 
     [Fact]
-    public async Task DeletePlanningJourneySavesOnceAndReturnsNoContent() {
-        using var factory = new JourneyApiFactory();
-        using var client = factory.CreateClient();
+    public async Task DeletePlanningJourneyRemovesItAndSavesOnce() {
         var journey = new Journey { Id = 1, Status = JourneyStatus.Planning };
-        factory.Journeys.GetByIdForDeleteAsync(1, Arg.Any<CancellationToken>()).Returns(journey);
+        m_fixture.Journeys.GetByIdForDeleteAsync(1, Arg.Any<CancellationToken>()).Returns(journey);
 
-        using var response = await client.DeleteAsync("/api/journeys/1");
+        await m_fixture.Service.DeleteJourneyAsync(1, CancellationToken.None);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Empty(await response.Content.ReadAsByteArrayAsync());
-        factory.Journeys.Received(1).Remove(journey);
-        await factory.UnitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+        m_fixture.Journeys.Received(1).Remove(journey);
+        await m_fixture.UnitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
     }
 
     [Theory]
     [InlineData(new int[0])]
     [InlineData(new[] { 1, 0 })]
-    public async Task BulkDeleteWithInvalidIdsReturnsFieldErrorBeforeQuerying(int[] ids) {
-        using var factory = new JourneyApiFactory();
-        using var client = factory.CreateClient();
+    public async Task BulkDeleteRejectsInvalidIdsBeforeQuerying(int[] ids) {
+        var request = new BulkDeleteJourneysRequest { JourneyIds = ids };
 
-        using var response = await client.PostAsJsonAsync(BULK_DELETE_URL, new { journeyIds = ids });
+        var error = await Assert.ThrowsAsync<InvalidBulkDeleteJourneyIdsException>(() =>
+            m_fixture.Service.BulkDeleteJourneysAsync(request, CancellationToken.None));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.NotEmpty(body.GetProperty("errors").GetProperty("JourneyIds").EnumerateArray());
-        await factory.Journeys.DidNotReceive().GetByIdsForDeleteAsync(
+        Assert.Contains(nameof(request.JourneyIds), error.Errors.Keys);
+        await m_fixture.Journeys.DidNotReceive().GetByIdsForDeleteAsync(
             Arg.Any<int[]>(), Arg.Any<CancellationToken>());
-        factory.Journeys.DidNotReceive().RemoveRange(Arg.Any<IEnumerable<Journey>>());
-        await factory.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        await VerifyNoBulkWriteAsync();
     }
 
     [Theory]
     [InlineData(JourneyStatus.InProgress)]
     [InlineData(JourneyStatus.Finished)]
-    public async Task BulkDeleteWithNonPlanningJourneyRejectsEntireBatch(JourneyStatus blockedStatus) {
-        using var factory = new JourneyApiFactory();
-        using var client = factory.CreateClient();
-        factory.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>())
+    public async Task BulkDeleteRejectsEntireBatchWhenOneJourneyIsNotPlanning(JourneyStatus status) {
+        m_fixture.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>())
             .Returns(new List<Journey> {
                 new() { Id = 1, Status = JourneyStatus.Planning },
-                new() { Id = 2, Status = blockedStatus }
+                new() { Id = 2, Status = status }
             });
 
-        using var response = await client.PostAsJsonAsync(BULK_DELETE_URL, new { journeyIds = new[] { 1, 2 } });
+        await Assert.ThrowsAsync<JourneyDeletionNotAllowedException>(() =>
+            m_fixture.Service.BulkDeleteJourneysAsync(
+                new BulkDeleteJourneysRequest { JourneyIds = [1, 2] }, CancellationToken.None));
 
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("Journey deletion not allowed", body.GetProperty("title").GetString());
-        Assert.Equal("Only journeys in Planning status can be deleted.", body.GetProperty("detail").GetString());
-        Assert.False(body.TryGetProperty("errors", out _));
-        factory.Journeys.DidNotReceive().RemoveRange(Arg.Any<IEnumerable<Journey>>());
-        await factory.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        await VerifyNoBulkWriteAsync();
     }
 
     [Fact]
-    public async Task BulkDeleteWithMissingJourneyRejectsEntireBatch() {
-        using var factory = new JourneyApiFactory();
-        using var client = factory.CreateClient();
-        factory.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>())
+    public async Task BulkDeleteRejectsEntireBatchWhenOneJourneyIsMissing() {
+        m_fixture.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>())
             .Returns(new List<Journey> { new() { Id = 1, Status = JourneyStatus.Planning } });
 
-        using var response = await client.PostAsJsonAsync(BULK_DELETE_URL, new { journeyIds = new[] { 1, 2 } });
+        var error = await Assert.ThrowsAsync<JourneyNotFoundException>(() =>
+            m_fixture.Service.BulkDeleteJourneysAsync(
+                new BulkDeleteJourneysRequest { JourneyIds = [1, 2] }, CancellationToken.None));
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        factory.Journeys.DidNotReceive().RemoveRange(Arg.Any<IEnumerable<Journey>>());
-        await factory.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
+        Assert.Equal(2, error.JourneyId);
+        await VerifyNoBulkWriteAsync();
     }
 
-    [Theory]
-    [InlineData(false, HttpStatusCode.NoContent)]
-    [InlineData(true, HttpStatusCode.Conflict)]
-    public async Task BulkDeleteAttemptsOneSaveForDistinctPlanningJourneys(
-        bool hasConcurrencyConflict, HttpStatusCode expectedStatus) {
-        using var factory = new JourneyApiFactory();
-        using var client = factory.CreateClient();
+    [Fact]
+    public async Task BulkDeleteRemovesDistinctPlanningJourneysAndSavesOnce() {
         var journeys = new List<Journey> {
             new() { Id = 1, Status = JourneyStatus.Planning },
             new() { Id = 2, Status = JourneyStatus.Planning }
         };
-        factory.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>()).Returns(journeys);
-        if (hasConcurrencyConflict) {
-            factory.UnitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
-                .Returns(Task.FromException<int>(new DbUpdateConcurrencyException()));
-        }
+        m_fixture.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>()).Returns(journeys);
 
-        using var response = await client.PostAsJsonAsync(BULK_DELETE_URL, new { journeyIds = new[] { 1, 2, 1 } });
+        await m_fixture.Service.BulkDeleteJourneysAsync(
+            new BulkDeleteJourneysRequest { JourneyIds = [1, 2, 1] }, CancellationToken.None);
 
-        Assert.Equal(expectedStatus, response.StatusCode);
-        await factory.Journeys.Received(1).GetByIdsForDeleteAsync(
-            Arg.Is<int[]>(ids => ids.SequenceEqual(new[] { 1, 2 })), Arg.Any<CancellationToken>());
-        factory.Journeys.Received(1).RemoveRange(
+        await m_fixture.Journeys.Received(1).GetByIdsForDeleteAsync(
+            Arg.Is<int[]>(ids => ids.SequenceEqual(new[] { 1, 2 })), CancellationToken.None);
+        m_fixture.Journeys.Received(1).RemoveRange(
             Arg.Is<IEnumerable<Journey>>(selection => selection.SequenceEqual(journeys)));
-        await factory.UnitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+        await m_fixture.UnitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task BulkDeleteConvertsConcurrencyFailureAndDoesNotRetry() {
+        m_fixture.Journeys.GetByIdsForDeleteAsync(Arg.Any<int[]>(), Arg.Any<CancellationToken>())
+            .Returns(new List<Journey> {
+                new() { Id = 1, Status = JourneyStatus.Planning },
+                new() { Id = 2, Status = JourneyStatus.Planning }
+            });
+        var conflict = new DbUpdateConcurrencyException();
+        m_fixture.UnitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<int>(conflict));
+
+        var error = await Assert.ThrowsAsync<JourneyVersionMismatchException>(() =>
+            m_fixture.Service.BulkDeleteJourneysAsync(
+                new BulkDeleteJourneysRequest { JourneyIds = [1, 2] }, CancellationToken.None));
+
+        Assert.Same(conflict, error.InnerException);
+        await m_fixture.UnitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
+    }
+
+    private async Task VerifyNoBulkWriteAsync() {
+        m_fixture.Journeys.DidNotReceive().RemoveRange(Arg.Any<IEnumerable<Journey>>());
+        await m_fixture.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

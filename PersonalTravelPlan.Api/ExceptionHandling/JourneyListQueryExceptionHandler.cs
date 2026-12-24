@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Localization;
-using PersonalTravelPlan.Api.Localization;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
+using PersonalTravelPlan.Business.Localization;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
@@ -29,7 +29,7 @@ public sealed class JourneyListQueryExceptionHandler : ExceptionHandler<JourneyL
         var result = Results.ValidationProblem(
             errors,
             statusCode: StatusCodes.Status400BadRequest,
-            title: m_messages["ValidationFailed"]);
+            title: m_messages[nameof(ApiMessages.ValidationFailed)]);
 
         await result.ExecuteAsync(httpContext);
         return true;

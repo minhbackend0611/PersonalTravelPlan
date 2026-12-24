@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Localization;
-using PersonalTravelPlan.Api.Localization;
+using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Business.Exceptions;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
@@ -17,7 +17,7 @@ public sealed class JourneyNotFoundExceptionHandler : ExceptionHandler<JourneyNo
         CancellationToken cancellationToken) {
         var result = Results.Problem(
             statusCode: StatusCodes.Status404NotFound,
-            title: m_messages["NotFound"]);
+            title: m_messages[nameof(ApiMessages.NotFound)]);
 
         await result.ExecuteAsync(httpContext);
         return true;

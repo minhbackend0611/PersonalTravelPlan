@@ -37,7 +37,7 @@ namespace PersonalTravelPlan.Data.Configurations {
                     "AND [DurationNights] IS NOT NULL " +
                     "AND [DurationDays] > 0 " +
                     "AND [DurationNights] > 0 " +
-                    "AND ABS([DurationDays] - [DurationNights]) <= 1)");
+                    $"AND ABS([DurationDays] - [DurationNights]) <= {JourneyLimits.MAX_DAY_NIGHT_DIFFERENCE})");
 
                 table.HasCheckConstraint(
                     "CK_Journeys_DurationDateRange",

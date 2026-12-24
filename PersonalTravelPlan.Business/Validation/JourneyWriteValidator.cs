@@ -2,6 +2,7 @@ using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
 using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Data.Abstractions;
+using PersonalTravelPlan.Data.Entities;
 using PersonalTravelPlan.Data.Enums;
 
 namespace PersonalTravelPlan.Business.Validation;
@@ -133,7 +134,8 @@ public sealed class JourneyWriteValidator {
             errors.Add(nameof(JourneyWriteRequest.DurationNights), INVALID_DURATION);
         }
 
-        if (days is > 0 && nights is > 0 && Math.Abs((long)days.Value - nights.Value) > 1) {
+        if (days is > 0 && nights is > 0
+            && Math.Abs((long)days.Value - nights.Value) > JourneyLimits.MAX_DAY_NIGHT_DIFFERENCE) {
             errors.TryAdd(nameof(JourneyWriteRequest.DurationDays), INVALID_DURATION);
             errors.TryAdd(nameof(JourneyWriteRequest.DurationNights), INVALID_DURATION);
         }

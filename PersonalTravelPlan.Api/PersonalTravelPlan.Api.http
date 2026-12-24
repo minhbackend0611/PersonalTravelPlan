@@ -33,8 +33,10 @@ Accept: application/problem+json
 Accept-Language: en
 
 ### List places with a non-integer country ID (404)
-# The route constraint rejects the URL before the controller runs.
+# Expect a French ProblemDetails response from status code pages.
 GET {{BaseUrl}}/api/countries/abc/places
+Accept: application/problem+json
+Accept-Language: fr
 
 ### List currencies (200)
 # Expect an array of id, code, and name, ordered by name.
@@ -150,18 +152,20 @@ GET {{BaseUrl}}/api/journeys/{{JourneyId}}
 Accept: application/json
 
 ### Get a missing journey (404)
-# Expect ProblemDetails from JourneyNotFoundExceptionHandler.
+# Expect ProblemDetails with a journey-specific detail.
 GET {{BaseUrl}}/api/journeys/{{MissingId}}
 Accept: application/problem+json
 
 ### Get a journey with a non-integer ID (404)
-# The route constraint rejects the URL before the controller runs.
+# Expect ProblemDetails from status code pages.
 GET {{BaseUrl}}/api/journeys/abc
+Accept: application/problem+json
 
 ### POST to the journey details URL (405)
-# The details route accepts GET and PUT. Creation uses POST /api/journeys.
+# Expect French ProblemDetails and an Allow header listing GET and PUT.
 POST {{BaseUrl}}/api/journeys/{{JourneyId}}
 Accept: application/problem+json
+Accept-Language: fr
 
 ### Create a journey with default status and duration (201)
 # WRITES DATA. Expect Planning, 3 days, 2 nights, and distinct Place IDs.

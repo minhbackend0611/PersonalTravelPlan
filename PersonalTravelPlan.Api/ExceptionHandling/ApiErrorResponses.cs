@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
+using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Data.Entities;
 using PersonalTravelPlan.Data.Enums;
@@ -19,6 +20,10 @@ internal static class ApiErrorResponses {
 
         if (key == nameof(ApiMessages.InvalidJourneyStatus)) {
             return messages[key, FormatJourneyStatusList(messages)].Value;
+        }
+
+        if (key == nameof(ApiMessages.InvalidPageSize)) {
+            return messages[key, JourneyListRequest.MIN_PAGE_SIZE, JourneyListRequest.MAX_PAGE_SIZE].Value;
         }
 
         return messages[key].Value;
@@ -66,8 +71,10 @@ internal static class ApiErrorResponses {
                 case StatusCodes.Status404NotFound:
                     problem.Title = messages[nameof(ApiMessages.NotFound)];
                     break;
+                case StatusCodes.Status405MethodNotAllowed:
+                    problem.Title = messages[nameof(ApiMessages.MethodNotAllowed)];
+                    break;
                 case StatusCodes.Status409Conflict:
-                    problem.Title = messages[nameof(ApiMessages.JourneyVersionMismatch)];
                     break;
                 case StatusCodes.Status415UnsupportedMediaType:
                     problem.Title = messages[nameof(ApiMessages.UnsupportedMediaType)];

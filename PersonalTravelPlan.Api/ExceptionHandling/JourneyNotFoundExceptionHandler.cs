@@ -17,7 +17,8 @@ public sealed class JourneyNotFoundExceptionHandler : ExceptionHandler<JourneyNo
         CancellationToken cancellationToken) {
         var result = Results.Problem(
             statusCode: StatusCodes.Status404NotFound,
-            title: m_messages[nameof(ApiMessages.NotFound)]);
+            title: m_messages[nameof(ApiMessages.NotFound)],
+            detail: m_messages[nameof(ApiMessages.JourneyNotFound)]);
 
         await result.ExecuteAsync(httpContext);
         return true;

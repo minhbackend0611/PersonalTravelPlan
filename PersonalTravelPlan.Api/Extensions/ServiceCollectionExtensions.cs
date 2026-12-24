@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using PersonalTravelPlan.Api.ExceptionHandling;
+using PersonalTravelPlan.Api.Responses;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Business.Mappings;
@@ -106,6 +107,8 @@ namespace PersonalTravelPlan.Api.Extensions {
             services.AddProblemDetails(options => {
                 options.CustomizeProblemDetails = ApiErrorResponses.LocalizeProblemDetails;
             });
+            // If the default writers decline the Accept header, keep the existing JSON fallback.
+            services.AddSingleton<IProblemDetailsWriter, FallbackProblemDetailsWriter>();
 
             return services;
         }

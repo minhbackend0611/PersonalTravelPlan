@@ -479,3 +479,15 @@ Accept: application/problem+json
     "startDate": "2027-06-05",
     "status": "Planning"
 }
+
+### Error contract for a routing error with an unsupported Accept header (404)
+# Expect application/problem+json with traceId and no errors property.
+GET {{BaseUrl}}/api/countries/abc/places
+Accept: application/xml
+Accept-Language: fr
+
+### Error contract for field validation with an unsupported Accept header (400)
+# Expect application/problem+json with traceId and an array in errors.PageSize.
+GET {{BaseUrl}}/api/journeys?pageSize=101
+Accept: application/xml
+Accept-Language: fr

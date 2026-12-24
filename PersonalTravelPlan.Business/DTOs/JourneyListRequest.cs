@@ -63,11 +63,13 @@ public sealed class JourneyListRequest {
         set;
     }
 
+    [Required(AllowEmptyStrings = true, ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
     public string SortBy {
         get;
         set;
     } = "startDate";
 
+    [Required(AllowEmptyStrings = true, ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
     public string SortDirection {
         get;
         set;

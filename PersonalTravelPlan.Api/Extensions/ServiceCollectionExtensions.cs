@@ -79,9 +79,13 @@ namespace PersonalTravelPlan.Api.Extensions {
 
             services.AddOptions<MvcOptions>()
                 .Configure<IStringLocalizer<ApiMessages>>((options, messages) => {
-                    options.ModelBindingMessageProvider
-                        .SetMissingRequestBodyRequiredValueAccessor(
-                            () => messages[nameof(ApiMessages.RequestBodyRequired)]);
+                    var bindingMessages = options.ModelBindingMessageProvider;
+                    bindingMessages.SetMissingRequestBodyRequiredValueAccessor(
+                        () => messages[nameof(ApiMessages.RequestBodyRequired)]);
+                    bindingMessages.SetAttemptedValueIsInvalidAccessor(
+                        (value, field) => messages[nameof(ApiMessages.ModelBindingInvalidPropertyValue), value, field]);
+                    bindingMessages.SetValueMustNotBeNullAccessor(
+                        value => messages[nameof(ApiMessages.ModelBindingInvalidValue), value]);
                 });
 
             return services;

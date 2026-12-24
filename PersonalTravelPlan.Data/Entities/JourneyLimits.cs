@@ -8,8 +8,9 @@ public static class JourneyLimits {
     public const int STATUS_MAX_LENGTH = 20;
     public const int AMOUNT_PRECISION = 18;
     public const int AMOUNT_SCALE = 2;
+    public const int AMOUNT_INTEGER_DIGITS = AMOUNT_PRECISION - AMOUNT_SCALE;
 
     public static decimal AmountExclusiveUpperBound {
         get;
-    } = (decimal)BigInteger.Pow(10, AMOUNT_PRECISION - AMOUNT_SCALE);
+    } = (decimal)BigInteger.Pow(10, AMOUNT_INTEGER_DIGITS);
 }

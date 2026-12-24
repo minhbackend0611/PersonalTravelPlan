@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Localization;
-using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Business.Exceptions;
+using PersonalTravelPlan.Business.Localization;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
@@ -17,7 +17,7 @@ public sealed class JourneyValidationExceptionHandler : ExceptionHandler<Journey
         CancellationToken cancellationToken) {
         var errors = exception.Errors.ToDictionary(
             error => error.Key,
-            error => new[] { m_messages[error.Value].Value });
+            error => new[] { ApiErrorResponses.LocalizeValidationMessage(m_messages, error.Value) });
         var result = Results.ValidationProblem(
             errors,
             statusCode: StatusCodes.Status422UnprocessableEntity,

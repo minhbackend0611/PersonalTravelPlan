@@ -114,6 +114,12 @@ GET {{BaseUrl}}/api/journeys?amountFrom=3000&amountTo=1000&startDateFrom=2027-06
 Accept: application/problem+json
 Accept-Language: fr
 
+### List with amount filters outside the supported precision and scale (400)
+# Expect French errors for AmountFrom and AmountTo, each mentioning 16 integer digits and 2 decimal places.
+GET {{BaseUrl}}/api/journeys?amountFrom=-10000000000000000&amountTo=12.345
+Accept: application/problem+json
+Accept-Language: fr
+
 ### List with an invalid date format (400)
 # Expect a French StartDateFrom error from MVC model binding.
 GET {{BaseUrl}}/api/journeys?startDateFrom=not-a-date

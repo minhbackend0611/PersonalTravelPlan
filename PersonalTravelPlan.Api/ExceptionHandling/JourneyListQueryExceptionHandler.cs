@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Localization;
 using PersonalTravelPlan.Api.Localization;
+using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
@@ -17,7 +18,14 @@ public sealed class JourneyListQueryExceptionHandler : ExceptionHandler<JourneyL
         CancellationToken cancellationToken) {
         var errors = exception.Errors.ToDictionary(
             error => error.Key,
-            error => new[] { m_messages[error.Value].Value });
+            error => new[] {
+                error.Key == nameof(JourneyListRequest.PageSize)
+                    ? m_messages[
+                        error.Value,
+                        JourneyListRequest.MIN_PAGE_SIZE,
+                        JourneyListRequest.MAX_PAGE_SIZE].Value
+                    : m_messages[error.Value].Value
+            });
         var result = Results.ValidationProblem(
             errors,
             statusCode: StatusCodes.Status400BadRequest,

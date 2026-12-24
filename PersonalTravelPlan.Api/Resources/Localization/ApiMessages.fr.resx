@@ -109,7 +109,7 @@
     <value>Le numéro de page doit être supérieur ou égal à 1.</value>
   </data>
   <data name="InvalidPageSize" xml:space="preserve">
-    <value>Le nombre d’éléments par page doit être compris entre 1 et 100.</value>
+    <value>Le nombre d’éléments par page doit être compris entre {0} et {1}.</value>
   </data>
   <data name="InvalidJourneySortField" xml:space="preserve">
     <value>Triez par name, description, country, startDate, endDate, currency, amount ou status.</value>

@@ -109,7 +109,7 @@
     <value>Page must be at least 1.</value>
   </data>
   <data name="InvalidPageSize" xml:space="preserve">
-    <value>Page size must be between 1 and 100.</value>
+    <value>Page size must be between {0} and {1}.</value>
   </data>
   <data name="InvalidJourneySortField" xml:space="preserve">
     <value>Sort by name, description, country, startDate, endDate, currency, amount, or status.</value>

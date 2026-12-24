@@ -1,14 +1,14 @@
-using System.Collections.ObjectModel;
+using System.Net;
+using PersonalTravelPlan.Business.Localization;
 
 namespace PersonalTravelPlan.Business.Exceptions;
 
-public sealed class JourneyValidationException : Exception {
+public sealed class JourneyValidationException : BusinessException {
     public JourneyValidationException(IReadOnlyDictionary<string, string> errors)
-        : base("Journey validation failed.") {
-        Errors = new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(errors));
-    }
-
-    public IReadOnlyDictionary<string, string> Errors {
-        get;
+        : base(
+            HttpStatusCode.UnprocessableEntity,
+            nameof(ApiMessages.ValidationFailed),
+            "Journey validation failed.",
+            errors: errors) {
     }
 }

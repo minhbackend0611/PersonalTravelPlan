@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using PersonalTravelPlan.Data.Entities;
 
 namespace PersonalTravelPlan.Business.DTOs;
 
@@ -9,7 +10,7 @@ public abstract class JourneyWriteRequest {
 
     [Display(Name = nameof(Name))]
     [Required(ErrorMessage = REQUIRED_FIELD)]
-    [StringLength(200, ErrorMessage = MAXIMUM_LENGTH)]
+    [StringLength(JourneyLimits.NAME_MAX_LENGTH, ErrorMessage = MAXIMUM_LENGTH)]
     public string Name {
         get;
         set;
@@ -17,7 +18,7 @@ public abstract class JourneyWriteRequest {
 
     [Display(Name = nameof(Description))]
     [Required(ErrorMessage = REQUIRED_FIELD)]
-    [StringLength(2000, ErrorMessage = MAXIMUM_LENGTH)]
+    [StringLength(JourneyLimits.DESCRIPTION_MAX_LENGTH, ErrorMessage = MAXIMUM_LENGTH)]
     public string Description {
         get;
         set;
@@ -67,7 +68,7 @@ public abstract class JourneyWriteRequest {
 
     [Display(Name = nameof(Status))]
     [Required(ErrorMessage = REQUIRED_FIELD)]
-    [StringLength(20, ErrorMessage = MAXIMUM_LENGTH)]
+    [StringLength(JourneyLimits.STATUS_MAX_LENGTH, ErrorMessage = MAXIMUM_LENGTH)]
     public string Status {
         get;
         set;

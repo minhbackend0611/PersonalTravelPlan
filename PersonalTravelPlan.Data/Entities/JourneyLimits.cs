@@ -1,0 +1,15 @@
+using System.Numerics;
+
+namespace PersonalTravelPlan.Data.Entities;
+
+public static class JourneyLimits {
+    public const int NAME_MAX_LENGTH = 200;
+    public const int DESCRIPTION_MAX_LENGTH = 2000;
+    public const int STATUS_MAX_LENGTH = 20;
+    public const int AMOUNT_PRECISION = 18;
+    public const int AMOUNT_SCALE = 2;
+
+    public static decimal AmountExclusiveUpperBound {
+        get;
+    } = (decimal)BigInteger.Pow(10, AMOUNT_PRECISION - AMOUNT_SCALE);
+}

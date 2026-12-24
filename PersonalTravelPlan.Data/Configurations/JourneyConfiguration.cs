@@ -6,12 +6,6 @@ using PersonalTravelPlan.Data.Enums;
 namespace PersonalTravelPlan.Data.Configurations {
     public sealed class JourneyConfiguration
         : IEntityTypeConfiguration<Journey> {
-        private const int NAME_MAX_LENGTH = 200;
-        private const int DESCRIPTION_MAX_LENGTH = 2000;
-        private const int STATUS_MAX_LENGTH = 20;
-        private const int AMOUNT_PRECISION = 18;
-        private const int AMOUNT_SCALE = 2;
-
         public void Configure(EntityTypeBuilder<Journey> builder) {
             ConfigureTable(builder);
             ConfigureProperties(builder);
@@ -59,11 +53,11 @@ namespace PersonalTravelPlan.Data.Configurations {
         private static void ConfigureProperties(
             EntityTypeBuilder<Journey> builder) {
             builder.Property(journey => journey.Name)
-                .HasMaxLength(NAME_MAX_LENGTH)
+                .HasMaxLength(JourneyLimits.NAME_MAX_LENGTH)
                 .IsRequired();
 
             builder.Property(journey => journey.Description)
-                .HasMaxLength(DESCRIPTION_MAX_LENGTH)
+                .HasMaxLength(JourneyLimits.DESCRIPTION_MAX_LENGTH)
                 .IsRequired();
 
             builder.Property(journey => journey.StartDate)
@@ -75,7 +69,7 @@ namespace PersonalTravelPlan.Data.Configurations {
                 .IsRequired(false);
 
             builder.Property(journey => journey.Amount)
-                .HasPrecision(AMOUNT_PRECISION, AMOUNT_SCALE)
+                .HasPrecision(JourneyLimits.AMOUNT_PRECISION, JourneyLimits.AMOUNT_SCALE)
                 .IsRequired(false);
 
             builder.Property(journey => journey.DurationDays)
@@ -86,7 +80,7 @@ namespace PersonalTravelPlan.Data.Configurations {
 
             builder.Property(journey => journey.Status)
                 .HasConversion<string>()
-                .HasMaxLength(STATUS_MAX_LENGTH)
+                .HasMaxLength(JourneyLimits.STATUS_MAX_LENGTH)
                 .IsUnicode(false)
                 .HasDefaultValue(JourneyStatus.Planning)
                 .IsRequired();

@@ -27,6 +27,9 @@
   <data name="JourneyDeletionNotAllowed" xml:space="preserve">
     <value>Only journeys in Planning status can be deleted.</value>
   </data>
+  <data name="InvalidBulkDeleteJourneyIds" xml:space="preserve">
+    <value>Specify at least one journey ID. All journey IDs must be positive.</value>
+  </data>
   <data name="MethodNotAllowed" xml:space="preserve">
     <value>Method not allowed</value>
   </data>

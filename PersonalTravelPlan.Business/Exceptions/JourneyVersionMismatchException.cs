@@ -4,6 +4,14 @@ using PersonalTravelPlan.Business.Localization;
 namespace PersonalTravelPlan.Business.Exceptions;
 
 public sealed class JourneyVersionMismatchException : BusinessException {
+    public JourneyVersionMismatchException(Exception innerException)
+        : base(
+            HttpStatusCode.Conflict,
+            nameof(ApiMessages.JourneyVersionMismatch),
+            "At least one journey changed during bulk deletion.",
+            innerException: innerException) {
+    }
+
     public JourneyVersionMismatchException(int journeyId, Exception? innerException = null)
         : base(
             HttpStatusCode.Conflict,

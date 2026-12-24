@@ -83,12 +83,25 @@ public sealed class JourneyRepository : IJourneyRepository {
             .SingleOrDefaultAsync(journey => journey.Id == id, cancellationToken);
     }
 
+    public Task<List<Journey>> GetByIdsForDeleteAsync(
+        int[] ids,
+        CancellationToken cancellationToken) {
+        return m_context.Journeys
+            .AsTracking()
+            .Where(journey => EF.Parameter(ids).Contains(journey.Id))
+            .ToListAsync(cancellationToken);
+    }
+
     public void Add(Journey journey) {
         m_context.Journeys.Add(journey);
     }
 
     public void Remove(Journey journey) {
         m_context.Journeys.Remove(journey);
+    }
+
+    public void RemoveRange(IEnumerable<Journey> journeys) {
+        m_context.Journeys.RemoveRange(journeys);
     }
 
     private static IQueryable<Journey> ApplyFilters(

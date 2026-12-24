@@ -108,9 +108,7 @@ public sealed class JourneyService : IJourneyService {
         var journey = await m_journeyRepository.GetByIdForDeleteAsync(id, cancellationToken)
             ?? throw new JourneyNotFoundException(id);
 
-        if (journey.Status != JourneyStatus.Planning) {
-            throw new JourneyDeletionNotAllowedException(id, journey.Status);
-        }
+        EnsureJourneyCanBeDeleted(journey);
 
         m_journeyRepository.Remove(journey);
 
@@ -118,6 +116,39 @@ public sealed class JourneyService : IJourneyService {
             await m_unitOfWork.SaveChangesAsync(cancellationToken);
         } catch (DbUpdateConcurrencyException exception) {
             throw new JourneyVersionMismatchException(id, exception);
+        }
+    }
+
+    public async Task BulkDeleteJourneysAsync(
+        BulkDeleteJourneysRequest request,
+        CancellationToken cancellationToken) {
+        var journeyIds = request.JourneyIds;
+        if (journeyIds is null || journeyIds.Length == 0 || journeyIds.Any(id => id <= 0)) {
+            throw new InvalidBulkDeleteJourneyIdsException();
+        }
+
+        int[] distinctIds = journeyIds.Distinct().ToArray();
+        var journeys = await m_journeyRepository.GetByIdsForDeleteAsync(distinctIds, cancellationToken);
+        if (journeys.Count != distinctIds.Length) {
+            var foundIds = journeys.Select(journey => journey.Id).ToHashSet();
+            throw new JourneyNotFoundException(distinctIds.First(id => !foundIds.Contains(id)));
+        }
+
+        foreach (var journey in journeys) {
+            EnsureJourneyCanBeDeleted(journey);
+        }
+
+        m_journeyRepository.RemoveRange(journeys);
+        try {
+            await m_unitOfWork.SaveChangesAsync(cancellationToken);
+        } catch (DbUpdateConcurrencyException exception) {
+            throw new JourneyVersionMismatchException(exception);
+        }
+    }
+
+    private static void EnsureJourneyCanBeDeleted(Journey journey) {
+        if (journey.Status != JourneyStatus.Planning) {
+            throw new JourneyDeletionNotAllowedException(journey.Id, journey.Status);
         }
     }
 

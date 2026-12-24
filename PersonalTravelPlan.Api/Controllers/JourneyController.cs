@@ -85,4 +85,15 @@ public sealed class JourneysController : ControllerBase {
 
         return NoContent();
     }
+
+    [HttpPost("bulk-delete")]
+    public async Task<IActionResult> BulkDeleteAsync(
+        [FromBody]
+        [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        BulkDeleteJourneysRequest request,
+        CancellationToken cancellationToken) {
+        await m_journeyService.BulkDeleteJourneysAsync(request, cancellationToken);
+
+        return NoContent();
+    }
 }

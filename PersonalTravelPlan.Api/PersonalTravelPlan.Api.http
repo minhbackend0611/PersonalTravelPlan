@@ -11,12 +11,12 @@
 @FrancePlaceId = 6
 
 ### List countries (200)
-# Expect an array of id, code, and name, ordered by name.
+# Expect data to contain countries ordered by name, with metadata: null.
 GET {{BaseUrl}}/api/countries
 Accept: application/json
 
 ### List places for Vietnam (200)
-# Expect only places belonging to Vietnam.
+# Expect data to contain only places belonging to Vietnam.
 # For an existing country with no places, substitute its ID and expect [].
 GET {{BaseUrl}}/api/countries/{{VietnamId}}/places
 Accept: application/json
@@ -39,22 +39,22 @@ Accept: application/problem+json
 Accept-Language: fr
 
 ### List currencies (200)
-# Expect an array of id, code, and name, ordered by name.
+# Expect data to contain currencies ordered by name, with metadata: null.
 GET {{BaseUrl}}/api/currencies
 Accept: application/json
 
 ### Count journeys (200)
-# Run again after a successful Create and compare totalCount.
+# Run again after a successful Create and compare data.totalCount.
 GET {{BaseUrl}}/api/journeys/count
 Accept: application/json
 
 ### List journeys with default sorting and pagination (200)
-# Omit pageSize. Expect pageSize: 5 and up to 5 items sorted by startDate ascending, then by id.
+# Expect metadata.pagination.pageSize: 5 and up to 5 rows in data, sorted by startDate and id.
 GET {{BaseUrl}}/api/journeys
 Accept: application/json
 
 ### List journeys with the maximum page size (200)
-# Expect pageSize: 100 and up to 100 items.
+# Expect metadata.pagination.pageSize: 100 and up to 100 rows in data.
 GET {{BaseUrl}}/api/journeys?pageSize=100
 Accept: application/json
 
@@ -102,12 +102,12 @@ GET {{BaseUrl}}/api/journeys?page=2&pageSize=2
 Accept: application/json
 
 ### List journeys with no matching country (200)
-# Expect items: [], totalCount: 0, and totalPages: 0.
+# Expect data: [] and metadata.pagination with totalCount: 0 and totalPages: 0.
 GET {{BaseUrl}}/api/journeys?countryId={{MissingId}}
 Accept: application/json
 
 ### Request a page beyond the last page (200)
-# Expect items: [] with totalCount and totalPages for all matching journeys.
+# Expect data: [] and metadata.pagination totals for all matching journeys.
 GET {{BaseUrl}}/api/journeys?page=2147483647&pageSize=100
 Accept: application/json
 
@@ -169,7 +169,7 @@ Accept-Language: fr
 
 ### Create a journey with default status and duration (201)
 # WRITES DATA. Expect Planning, 3 days, 2 nights, and distinct Place IDs.
-# Check the Location header and version in the response body.
+# Check the Location header and data.version. Expect metadata: null.
 # @name createJourney
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
@@ -403,7 +403,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-    "version": "{{journeyBeforeUpdate.response.body.$.version}}",
+    "version": "{{journeyBeforeUpdate.response.body.$.data.version}}",
     "name": "Vietnam Summer Trip - Updated",
     "description": "Check status and place changes.",
     "countryId": {{VietnamId}},
@@ -422,7 +422,7 @@ Content-Type: application/json
 Accept: application/problem+json
 
 {
-    "version": "{{journeyBeforeUpdate.response.body.$.version}}",
+    "version": "{{journeyBeforeUpdate.response.body.$.data.version}}",
     "name": "Stale change that should be rejected",
     "description": "Check that an old version cannot overwrite a newer version.",
     "countryId": {{VietnamId}},

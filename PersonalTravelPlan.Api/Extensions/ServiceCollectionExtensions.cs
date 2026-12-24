@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using PersonalTravelPlan.Api.ExceptionHandling;
+using PersonalTravelPlan.Api.Responses;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.Localization;
 using PersonalTravelPlan.Business.Mappings;
@@ -61,7 +62,7 @@ namespace PersonalTravelPlan.Api.Extensions {
 
         public static IServiceCollection AddPersonalTravelPlanControllers(
             this IServiceCollection services) {
-            services.AddControllers()
+            services.AddControllers(options => options.Filters.Add(new SuccessResponseFilter()))
                 .AddDataAnnotationsLocalization(options => {
                     options.DataAnnotationLocalizerProvider = (_, factory) =>
                         factory.Create(typeof(ApiMessages));

@@ -230,11 +230,10 @@ Accept: application/problem+json
 not-json
 
 ### Create with missing required fields (400)
-# Expect title "Please fill all required fields." and errors for Name, Description, CountryId, and StartDate.
+# Expect errors for Name, Description, CountryId, and StartDate.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
-Accept-Language: en
 
 {}
 
@@ -432,7 +431,7 @@ Accept: application/problem+json
 }
 
 ### Update without version (400)
-# Expect title "Please fill all required fields." and a required-field error for Version.
+# Expect the version field to be required.
 PUT {{createJourney.response.headers.Location}}
 Content-Type: application/json
 Accept: application/problem+json

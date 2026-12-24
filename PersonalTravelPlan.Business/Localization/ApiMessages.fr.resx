@@ -94,7 +94,7 @@
     <value>La requête ne respecte pas une règle métier.</value>
   </data>
   <data name="MissingRequiredFields" xml:space="preserve">
-    <value>Veuillez remplir tous les champs obligatoires</value>
+    <value>Veuillez remplir tous les champs obligatoires.</value>
   </data>
   <data name="CountryNotFound" xml:space="preserve">
     <value>Le pays sélectionné n’existe pas.</value>

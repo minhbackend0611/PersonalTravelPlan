@@ -73,9 +73,7 @@ namespace PersonalTravelPlan.Api.Extensions {
                     var defaultResponseFactory = options.InvalidModelStateResponseFactory;
                     options.InvalidModelStateResponseFactory = context => {
                         ApiErrorResponses.LocalizeInputErrors(context);
-                        var response = defaultResponseFactory(context);
-                        ApiErrorResponses.ApplyRequiredFieldsTitle(context, response);
-                        return response;
+                        return defaultResponseFactory(context);
                     };
                 });
 

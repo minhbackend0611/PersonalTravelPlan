@@ -6,13 +6,11 @@ namespace PersonalTravelPlan.Api {
             var builder = WebApplication.CreateBuilder(args);
 
             builder.Services.AddPersonalTravelPlanServices(builder.Configuration);
-            builder.Services.AddPersonalTravelPlanLocalization();
             builder.Services.AddPersonalTravelPlanControllers();
             builder.Services.AddPersonalTravelPlanErrorHandling();
 
             var app = builder.Build();
 
-            app.UseRequestLocalization();
             app.UseExceptionHandler();
             app.UseStatusCodePages(context => {
                 var httpContext = context.HttpContext;

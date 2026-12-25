@@ -1,18 +1,13 @@
 using System.Diagnostics;
-using Microsoft.Extensions.Localization;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
 public sealed class UnexpectedExceptionHandler : ExceptionHandler<Exception> {
     private readonly ILogger<UnexpectedExceptionHandler> m_logger;
-    private readonly IStringLocalizer<ApiMessages> m_messages;
 
-    public UnexpectedExceptionHandler(
-        ILogger<UnexpectedExceptionHandler> logger,
-        IStringLocalizer<ApiMessages> messages) {
+    public UnexpectedExceptionHandler(ILogger<UnexpectedExceptionHandler> logger) {
         m_logger = logger;
-        m_messages = messages;
     }
 
     protected override async ValueTask<bool> HandleAsync(
@@ -24,8 +19,8 @@ public sealed class UnexpectedExceptionHandler : ExceptionHandler<Exception> {
 
         var result = Results.Problem(
             statusCode: StatusCodes.Status500InternalServerError,
-            title: m_messages[nameof(ApiMessages.InternalServerError)],
-            detail: m_messages[nameof(ApiMessages.UnexpectedError)],
+            title: ErrorMessages.INTERNAL_SERVER_ERROR,
+            detail: ErrorMessages.UNEXPECTED_ERROR,
             extensions: new Dictionary<string, object?> {
                 ["traceId"] = traceId
             });

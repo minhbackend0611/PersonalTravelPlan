@@ -1,5 +1,5 @@
 using System.Net;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 
 namespace PersonalTravelPlan.Business.Exceptions;
 
@@ -7,9 +7,9 @@ public sealed class JourneyNotFoundException : BusinessException {
     public JourneyNotFoundException(int journeyId)
         : base(
             HttpStatusCode.NotFound,
-            nameof(ApiMessages.NotFound),
+            ErrorMessages.NOT_FOUND,
             $"Journey {journeyId} was not found.",
-            detailKey: nameof(ApiMessages.JourneyNotFound)) {
+            detail: ErrorMessages.JOURNEY_NOT_FOUND) {
         JourneyId = journeyId;
     }
 

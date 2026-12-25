@@ -1,9 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using PersonalTravelPlan.Api.Responses;
 using PersonalTravelPlan.Business.Abstractions;
 using PersonalTravelPlan.Business.DTOs;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 
 namespace PersonalTravelPlan.Api.Controllers;
 
@@ -52,7 +52,7 @@ public sealed class JourneysController : ControllerBase {
     [HttpPost]
     public async Task<IActionResult> CreateAsync(
         [FromBody]
-        [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        [Required(ErrorMessage = ErrorMessages.MVC_REQUIRED_FIELD)]
         CreateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
@@ -68,7 +68,7 @@ public sealed class JourneysController : ControllerBase {
     public async Task<IActionResult> UpdateAsync(
         int id,
         [FromBody]
-        [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        [Required(ErrorMessage = ErrorMessages.MVC_REQUIRED_FIELD)]
         UpdateJourneyRequest request,
         CancellationToken cancellationToken) {
         var journey = await m_journeyService
@@ -89,7 +89,7 @@ public sealed class JourneysController : ControllerBase {
     [HttpPost("bulk-delete")]
     public async Task<IActionResult> BulkDeleteAsync(
         [FromBody]
-        [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+        [Required(ErrorMessage = ErrorMessages.MVC_REQUIRED_FIELD)]
         BulkDeleteJourneysRequest request,
         CancellationToken cancellationToken) {
         await m_journeyService.BulkDeleteJourneysAsync(request, cancellationToken);

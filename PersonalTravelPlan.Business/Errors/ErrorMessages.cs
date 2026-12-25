@@ -1,0 +1,42 @@
+namespace PersonalTravelPlan.Business.Errors;
+
+public static class ErrorMessages {
+    public const string BAD_REQUEST = "Bad request";
+    public const string VALIDATION_FAILED = "One or more validation errors occurred.";
+    public const string NOT_FOUND = "Resource not found";
+    public const string JOURNEY_NOT_FOUND = "The selected journey does not exist.";
+    public const string JOURNEY_DELETION_NOT_ALLOWED = "Journey deletion not allowed";
+    public const string JOURNEY_DELETION_NOT_ALLOWED_DETAIL = "Only journeys in Planning status can be deleted.";
+    public const string INVALID_BULK_DELETE_JOURNEY_IDS = "Specify at least one journey ID. All journey IDs must be positive.";
+    public const string METHOD_NOT_ALLOWED = "Method not allowed";
+    public const string UNSUPPORTED_MEDIA_TYPE = "Unsupported media type";
+    public const string JOURNEY_VERSION_MISMATCH = "Journey version conflict";
+    public const string JOURNEY_VERSION_MISMATCH_DETAIL = "Refresh the journey data and try again.";
+    public const string INVALID_JOURNEY_VERSION = "The version must be a Base64 value that decodes to {1} bytes.";
+    public const string INTERNAL_SERVER_ERROR = "Internal server error";
+    public const string UNEXPECTED_ERROR = "Contact your administrator if the problem persists.";
+    public const string REQUEST_BODY_REQUIRED = "A request body is required.";
+    public const string INVALID_INPUT_VALUE = "The input has an invalid format or value.";
+    public const string MODEL_BINDING_INVALID_PROPERTY_VALUE = "The value '{0}' is not valid for {1}.";
+    public const string MODEL_BINDING_INVALID_VALUE = "The value '{0}' is invalid.";
+    public const string MVC_REQUIRED_FIELD = "The {0} field is required.";
+    public const string REQUIRED_FIELD = "{0} is required.";
+    public const string MAXIMUM_LENGTH = "{0} must have at most {1} characters.";
+    public const string VALUE_OUT_OF_RANGE = "{0} must be between {1} and {2}.";
+    public const string COUNTRY_NOT_FOUND = "The selected country does not exist.";
+    public const string CURRENCY_NOT_FOUND = "The selected currency does not exist.";
+    public const string INVALID_JOURNEY_PLACES = "All selected places must belong to the selected country.";
+    public const string INVALID_DATE_RANGE = "End date must be greater than Start date.";
+    public const string INCOMPLETE_DURATION = "Enter both days and nights.";
+    public const string DURATION_MUST_BE_POSITIVE = "Value must be greater than 0.";
+    public const string INVALID_DAY_NIGHT_DIFFERENCE = "Value is invalid.";
+    public const string DURATION_DAY_OUTSIDE_DATE_RANGE = "Day does not match with Start date and End date.";
+    public const string DURATION_NIGHT_OUTSIDE_DATE_RANGE = "Night does not match with Start date and End date.";
+    public const string INVALID_JOURNEY_STATUS = "Status must be {0}.";
+    public const string INVALID_AMOUNT = "Amount can have at most {0} digits before the decimal point and at most {1} decimal places.";
+    public const string INVALID_PAGE_NUMBER = "Page must be at least 1.";
+    public const string INVALID_PAGE_SIZE = "Page size must be between {0} and {1}.";
+    public const string INVALID_JOURNEY_SORT_FIELD = "Sort by name, description, country, startDate, endDate, currency, amount, or status.";
+    public const string INVALID_SORT_DIRECTION = "Sort direction must be asc or desc.";
+    public const string INVALID_FILTER_RANGE = "The upper bound must be greater than or equal to the lower bound.";
+}

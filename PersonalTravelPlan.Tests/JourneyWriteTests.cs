@@ -1,7 +1,7 @@
 using NSubstitute;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 using PersonalTravelPlan.Data.Entities;
 using PersonalTravelPlan.Data.Enums;
 using NUnit.Framework;
@@ -32,12 +32,12 @@ public sealed class JourneyWriteTests {
         await m_fixture.UnitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
     }
 
-    [TestCase(0, 1, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.DurationMustBePositive))]
-    [TestCase(1, 0, nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.DurationMustBePositive))]
-    [TestCase(3, 1, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.InvalidDayNightDifference))]
-    [TestCase(4, 3, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.DurationDayOutsideDateRange))]
-    [TestCase(3, 4, nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.DurationNightOutsideDateRange))]
-    public async Task CreateRejectsInvalidDuration(int days, int nights, string field, string expectedKey) {
+    [TestCase(0, 1, nameof(JourneyWriteRequest.DurationDays), ErrorMessages.DURATION_MUST_BE_POSITIVE)]
+    [TestCase(1, 0, nameof(JourneyWriteRequest.DurationNights), ErrorMessages.DURATION_MUST_BE_POSITIVE)]
+    [TestCase(3, 1, nameof(JourneyWriteRequest.DurationDays), ErrorMessages.INVALID_DAY_NIGHT_DIFFERENCE)]
+    [TestCase(4, 3, nameof(JourneyWriteRequest.DurationDays), ErrorMessages.DURATION_DAY_OUTSIDE_DATE_RANGE)]
+    [TestCase(3, 4, nameof(JourneyWriteRequest.DurationNights), ErrorMessages.DURATION_NIGHT_OUTSIDE_DATE_RANGE)]
+    public async Task CreateRejectsInvalidDuration(int days, int nights, string field, string expectedMessage) {
         var request = new CreateJourneyRequest {
             Name = "Weekend",
             Description = "First trip",
@@ -51,7 +51,7 @@ public sealed class JourneyWriteTests {
         var error = Assert.ThrowsAsync<JourneyValidationException>(() =>
             m_fixture.Service.CreateJourneyAsync(request, CancellationToken.None));
 
-        Assert.That(error!.Errors[field], Is.EqualTo(expectedKey));
+        Assert.That(error!.Errors[field], Is.EqualTo(expectedMessage));
         m_fixture.Journeys.DidNotReceive().Add(Arg.Any<Journey>());
         await m_fixture.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }

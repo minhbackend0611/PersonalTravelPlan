@@ -1,10 +1,9 @@
-﻿using Microsoft.AspNetCore.Localization;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Localization;
 using PersonalTravelPlan.Api.ExceptionHandling;
 using PersonalTravelPlan.Business.Abstractions;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 using PersonalTravelPlan.Business.Mappings;
 using PersonalTravelPlan.Business.Services;
 using PersonalTravelPlan.Business.Validation;
@@ -45,48 +44,31 @@ namespace PersonalTravelPlan.Api.Extensions {
             return services;
         }
 
-        public static IServiceCollection AddPersonalTravelPlanLocalization(
-            this IServiceCollection services) {
-            services.AddLocalization();
-
-            services.Configure<RequestLocalizationOptions>(options => {
-                options.SetDefaultCulture("en")
-                    .AddSupportedCultures("en", "fr")
-                    .AddSupportedUICultures("en", "fr");
-                options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
-            });
-
-            return services;
-        }
-
         public static IServiceCollection AddPersonalTravelPlanControllers(
             this IServiceCollection services) {
             services.AddControllers()
-                .AddDataAnnotationsLocalization(options => {
-                    options.DataAnnotationLocalizerProvider = (_, factory) =>
-                        factory.Create(typeof(ApiMessages));
-                })
                 .AddJsonOptions(options => {
                     options.AllowInputFormatterExceptionMessages = false;
                 })
                 .ConfigureApiBehaviorOptions(options => {
                     var defaultResponseFactory = options.InvalidModelStateResponseFactory;
                     options.InvalidModelStateResponseFactory = context => {
-                        ApiErrorResponses.LocalizeInputErrors(context);
+                        ApiErrorResponses.NormalizeInputErrors(context);
                         return defaultResponseFactory(context);
                     };
                 });
 
-            services.AddOptions<MvcOptions>()
-                .Configure<IStringLocalizer<ApiMessages>>((options, messages) => {
-                    var bindingMessages = options.ModelBindingMessageProvider;
-                    bindingMessages.SetMissingRequestBodyRequiredValueAccessor(
-                        () => messages[nameof(ApiMessages.RequestBodyRequired)]);
-                    bindingMessages.SetAttemptedValueIsInvalidAccessor(
-                        (value, field) => messages[nameof(ApiMessages.ModelBindingInvalidPropertyValue), value, field]);
-                    bindingMessages.SetValueMustNotBeNullAccessor(
-                        value => messages[nameof(ApiMessages.ModelBindingInvalidValue), value]);
-                });
+            services.Configure<MvcOptions>(options => {
+                var bindingMessages = options.ModelBindingMessageProvider;
+                bindingMessages.SetMissingRequestBodyRequiredValueAccessor(
+                    () => ErrorMessages.REQUEST_BODY_REQUIRED);
+                bindingMessages.SetAttemptedValueIsInvalidAccessor(
+                    (value, field) => string.Format(
+                        CultureInfo.InvariantCulture, ErrorMessages.MODEL_BINDING_INVALID_PROPERTY_VALUE, value, field));
+                bindingMessages.SetValueMustNotBeNullAccessor(
+                    value => string.Format(
+                        CultureInfo.InvariantCulture, ErrorMessages.MODEL_BINDING_INVALID_VALUE, value));
+            });
 
             return services;
         }
@@ -100,7 +82,7 @@ namespace PersonalTravelPlan.Api.Extensions {
             services.AddExceptionHandler<UnexpectedExceptionHandler>();
 
             services.AddProblemDetails(options => {
-                options.CustomizeProblemDetails = ApiErrorResponses.LocalizeProblemDetails;
+                options.CustomizeProblemDetails = ApiErrorResponses.ApplyProblemMessages;
             });
 
             return services;

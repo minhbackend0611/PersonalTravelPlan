@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 
 namespace PersonalTravelPlan.Business.DTOs;
 
@@ -9,10 +9,9 @@ public sealed class JourneyListRequest {
 
     private const int DEFAULT_PAGE_SIZE = 5;
     private const int MAX_SEARCH_LENGTH = 2000;
-    private const string MAXIMUM_LENGTH = nameof(ApiMessages.MaximumLength);
 
-    [Display(Name = nameof(ApiMessages.Search))]
-    [StringLength(MAX_SEARCH_LENGTH, ErrorMessage = MAXIMUM_LENGTH)]
+    [Display(Name = "Search")]
+    [StringLength(MAX_SEARCH_LENGTH, ErrorMessage = ErrorMessages.MAXIMUM_LENGTH)]
     public string? Search {
         get;
         set;
@@ -63,13 +62,13 @@ public sealed class JourneyListRequest {
         set;
     }
 
-    [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+    [Required(ErrorMessage = ErrorMessages.MVC_REQUIRED_FIELD)]
     public string SortBy {
         get;
         set;
     } = "startDate";
 
-    [Required(ErrorMessage = nameof(ApiMessages.MvcRequiredField))]
+    [Required(ErrorMessage = ErrorMessages.MVC_REQUIRED_FIELD)]
     public string SortDirection {
         get;
         set;

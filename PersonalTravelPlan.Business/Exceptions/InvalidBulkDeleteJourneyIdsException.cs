@@ -1,6 +1,6 @@
 using System.Net;
 using PersonalTravelPlan.Business.DTOs;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 
 namespace PersonalTravelPlan.Business.Exceptions;
 
@@ -8,10 +8,10 @@ public sealed class InvalidBulkDeleteJourneyIdsException : BusinessException {
     public InvalidBulkDeleteJourneyIdsException()
         : base(
             HttpStatusCode.BadRequest,
-            nameof(ApiMessages.ValidationFailed),
+            ErrorMessages.VALIDATION_FAILED,
             "Bulk deletion requires a non-empty list of positive journey IDs.",
             errors: new Dictionary<string, string> {
-                [nameof(BulkDeleteJourneysRequest.JourneyIds)] = nameof(ApiMessages.InvalidBulkDeleteJourneyIds)
+                [nameof(BulkDeleteJourneysRequest.JourneyIds)] = ErrorMessages.INVALID_BULK_DELETE_JOURNEY_IDS
             }) {
     }
 }

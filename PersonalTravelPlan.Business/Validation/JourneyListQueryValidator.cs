@@ -1,14 +1,13 @@
+using System.Globalization;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 using PersonalTravelPlan.Data.Enums;
 using PersonalTravelPlan.Data.Queries;
 
 namespace PersonalTravelPlan.Business.Validation;
 
 internal static class JourneyListQueryValidator {
-    private const string INVALID_FILTER_RANGE = nameof(ApiMessages.InvalidFilterRange);
-
     internal static JourneyListCriteria ValidateAndBuildCriteria(JourneyListRequest request) {
         var errors = new Dictionary<string, string>();
         JourneyStatus? status = null;
@@ -16,53 +15,55 @@ internal static class JourneyListQueryValidator {
             if (JourneyValidationRules.TryResolveEnum(statusText, out JourneyStatus parsedStatus)) {
                 status = parsedStatus;
             } else {
-                errors.Add(nameof(request.Status), nameof(ApiMessages.InvalidJourneyStatus));
+                errors.Add(nameof(request.Status), JourneyValidationRules.InvalidStatusMessage);
             }
         }
 
         if (!JourneyValidationRules.TryResolveEnum(request.SortBy, out JourneySortField sortBy)) {
-            errors.Add(nameof(request.SortBy), nameof(ApiMessages.InvalidJourneySortField));
+            errors.Add(nameof(request.SortBy), ErrorMessages.INVALID_JOURNEY_SORT_FIELD);
         }
 
         bool sortDescending = string.Equals(request.SortDirection, "desc", StringComparison.OrdinalIgnoreCase);
         if (!sortDescending && !string.Equals(request.SortDirection, "asc", StringComparison.OrdinalIgnoreCase)) {
-            errors.Add(nameof(request.SortDirection), nameof(ApiMessages.InvalidSortDirection));
+            errors.Add(nameof(request.SortDirection), ErrorMessages.INVALID_SORT_DIRECTION);
         }
 
         if (request.Page < 1) {
-            errors.Add(nameof(request.Page), nameof(ApiMessages.InvalidPageNumber));
+            errors.Add(nameof(request.Page), ErrorMessages.INVALID_PAGE_NUMBER);
         }
 
         if (request.PageSize is < JourneyListRequest.MIN_PAGE_SIZE or > JourneyListRequest.MAX_PAGE_SIZE) {
-            errors.Add(nameof(request.PageSize), nameof(ApiMessages.InvalidPageSize));
+            errors.Add(nameof(request.PageSize), string.Format(
+                CultureInfo.InvariantCulture, ErrorMessages.INVALID_PAGE_SIZE,
+                JourneyListRequest.MIN_PAGE_SIZE, JourneyListRequest.MAX_PAGE_SIZE));
         }
 
         if (request.CountryId is <= 0) {
-            errors.Add(nameof(request.CountryId), nameof(ApiMessages.InvalidInputValue));
+            errors.Add(nameof(request.CountryId), ErrorMessages.INVALID_INPUT_VALUE);
         }
 
         if (request.CurrencyId is <= 0) {
-            errors.Add(nameof(request.CurrencyId), nameof(ApiMessages.InvalidInputValue));
+            errors.Add(nameof(request.CurrencyId), ErrorMessages.INVALID_INPUT_VALUE);
         }
 
         if (request.AmountFrom is decimal amountFrom && !JourneyValidationRules.IsValidAmount(amountFrom)) {
-            errors.Add(nameof(request.AmountFrom), nameof(ApiMessages.InvalidAmount));
+            errors.Add(nameof(request.AmountFrom), JourneyValidationRules.InvalidAmountMessage);
         }
 
         if (request.AmountTo is decimal amountTo && !JourneyValidationRules.IsValidAmount(amountTo)) {
-            errors.Add(nameof(request.AmountTo), nameof(ApiMessages.InvalidAmount));
+            errors.Add(nameof(request.AmountTo), JourneyValidationRules.InvalidAmountMessage);
         }
 
         if (request.AmountFrom > request.AmountTo) {
-            errors.TryAdd(nameof(request.AmountTo), INVALID_FILTER_RANGE);
+            errors.TryAdd(nameof(request.AmountTo), ErrorMessages.INVALID_FILTER_RANGE);
         }
 
         if (request.StartDateFrom > request.StartDateTo) {
-            errors.Add(nameof(request.StartDateTo), INVALID_FILTER_RANGE);
+            errors.Add(nameof(request.StartDateTo), ErrorMessages.INVALID_FILTER_RANGE);
         }
 
         if (request.EndDateFrom > request.EndDateTo) {
-            errors.Add(nameof(request.EndDateTo), INVALID_FILTER_RANGE);
+            errors.Add(nameof(request.EndDateTo), ErrorMessages.INVALID_FILTER_RANGE);
         }
 
         if (errors.Count > 0) {

@@ -1,36 +1,34 @@
 using System.Globalization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Text.Json;
 using Microsoft.Extensions.Localization;
 using Microsoft.Net.Http.Headers;
-using PersonalTravelPlan.Business.DTOs;
+using PersonalTravelPlan.Business.Exceptions;
 using PersonalTravelPlan.Business.Localization;
-using PersonalTravelPlan.Data.Entities;
-using PersonalTravelPlan.Data.Enums;
+using PersonalTravelPlan.Business.Validation;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
 internal static class ApiErrorResponses {
     internal static string LocalizeValidationMessage(
         IStringLocalizer<ApiMessages> messages,
-        string key) {
+        FieldValidationError error) {
+        string key = error.MessageKey;
         if (key == nameof(ApiMessages.InvalidAmount)) {
-            return messages[key, JourneyLimits.AMOUNT_INTEGER_DIGITS, JourneyLimits.AMOUNT_SCALE].Value;
+            return messages[key, error.Params["maxIntegerDigits"], error.Params["maxFractionDigits"]].Value;
         }
 
         if (key == nameof(ApiMessages.InvalidJourneyStatus)) {
-            return messages[key, FormatJourneyStatusList(messages)].Value;
+            return messages[key, FormatJourneyStatusList(messages, (string[])error.Params["allowedValues"])].Value;
         }
 
         if (key == nameof(ApiMessages.InvalidPageSize)) {
-            return messages[key, JourneyListRequest.MIN_PAGE_SIZE, JourneyListRequest.MAX_PAGE_SIZE].Value;
+            return messages[key, error.Params["min"], error.Params["max"]].Value;
         }
 
         return messages[key].Value;
     }
 
-    private static string FormatJourneyStatusList(IStringLocalizer<ApiMessages> messages) {
-        string[] names = Enum.GetNames<JourneyStatus>();
+    private static string FormatJourneyStatusList(IStringLocalizer<ApiMessages> messages, string[] names) {
         if (names.Length == 1) {
             return names[0];
         }
@@ -41,19 +39,9 @@ internal static class ApiErrorResponses {
         return messages[listKey, string.Join(", ", names[..^1]), names[^1]].Value;
     }
 
-    internal static void LocalizeInputErrors(ActionContext context) {
-        var messages = context.HttpContext.RequestServices
-            .GetRequiredService<IStringLocalizer<ApiMessages>>();
-
-        foreach (var entry in context.ModelState.Values) {
-            for (int index = 0; index < entry.Errors.Count; index++) {
-                var error = entry.Errors[index];
-
-                if (error.Exception != null && string.IsNullOrEmpty(error.ErrorMessage)) {
-                    entry.Errors[index] = new ModelError(messages[nameof(ApiMessages.InvalidInputValue)]);
-                }
-            }
-        }
+    internal static string ToJsonFieldName(string field) {
+        string path = field.StartsWith("$.", StringComparison.Ordinal) ? field[2..] : field;
+        return string.Join('.', path.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName));
     }
 
     internal static void LocalizeProblemDetails(ProblemDetailsContext context) {
@@ -61,7 +49,7 @@ internal static class ApiErrorResponses {
             .GetRequiredService<IStringLocalizer<ApiMessages>>();
         var problem = context.ProblemDetails;
 
-        if (problem is HttpValidationProblemDetails) {
+        if (problem.Type == ProblemTypes.VALIDATION_FAILED) {
             problem.Title = messages[nameof(ApiMessages.ValidationFailed)];
         } else {
             switch (problem.Status) {

@@ -26,12 +26,18 @@ public sealed class BusinessExceptionHandler : ExceptionHandler<BusinessExceptio
         string? detail = exception.DetailKey is { } detailKey ? m_messages[detailKey].Value : null;
 
         if (exception.Errors.Count == 0) {
-            return Results.Problem(statusCode: statusCode, title: title, detail: detail);
+            return Results.Problem(statusCode: statusCode, title: title, detail: detail, type: exception.ProblemType);
         }
 
         var errors = exception.Errors.ToDictionary(
-            error => error.Key,
-            error => new[] { ApiErrorResponses.LocalizeValidationMessage(m_messages, error.Value) });
-        return Results.ValidationProblem(errors, statusCode: statusCode, title: title, detail: detail);
+            error => ApiErrorResponses.ToJsonFieldName(error.Key),
+            error => new[] { new ApiFieldError(
+                error.Value.Code, error.Value.Params, ApiErrorResponses.LocalizeValidationMessage(m_messages, error.Value)) });
+        return Results.Problem(
+            statusCode: statusCode,
+            title: title,
+            detail: detail,
+            type: exception.ProblemType,
+            extensions: new Dictionary<string, object?> { ["errors"] = errors });
     }
 }

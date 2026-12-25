@@ -1,3 +1,5 @@
+using PersonalTravelPlan.Business.Exceptions;
+
 namespace PersonalTravelPlan.Api.ExceptionHandling;
 
 public sealed class BadHttpRequestExceptionHandler : ExceptionHandler<BadHttpRequestException> {
@@ -9,7 +11,10 @@ public sealed class BadHttpRequestExceptionHandler : ExceptionHandler<BadHttpReq
             return false;
         }
 
-        var result = Results.Problem(statusCode: exception.StatusCode);
+        string type = exception.StatusCode == StatusCodes.Status415UnsupportedMediaType
+            ? ProblemTypes.UNSUPPORTED_MEDIA_TYPE
+            : ProblemTypes.REQUEST_REJECTED;
+        var result = Results.Problem(statusCode: exception.StatusCode, type: type);
         await result.ExecuteAsync(httpContext);
         return true;
     }

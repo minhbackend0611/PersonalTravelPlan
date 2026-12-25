@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
+using PersonalTravelPlan.Business.Validation;
 using PersonalTravelPlan.Data.Entities;
 using PersonalTravelPlan.Data.Enums;
 using NUnit.Framework;
@@ -30,7 +31,10 @@ public sealed class JourneyDeletionTests {
         var error = Assert.ThrowsAsync<InvalidBulkDeleteJourneyIdsException>(() =>
             m_fixture.Service.BulkDeleteJourneysAsync(request, CancellationToken.None));
 
-        Assert.That(error!.Errors.Keys, Does.Contain(nameof(request.JourneyIds)));
+        var fieldError = error!.Errors[nameof(request.JourneyIds)];
+        Assert.That(fieldError.Code, Is.EqualTo(FieldErrorCodes.INVALID_BULK_DELETE_IDS));
+        Assert.That(fieldError.Params["minItems"], Is.EqualTo(1));
+        Assert.That(fieldError.Params["minId"], Is.EqualTo(1));
         await m_fixture.Journeys.DidNotReceive().GetByIdsForDeleteAsync(
             Arg.Any<int[]>(), Arg.Any<CancellationToken>());
         await VerifyNoBulkWriteAsync();
@@ -45,10 +49,11 @@ public sealed class JourneyDeletionTests {
                 new() { Id = 2, Status = status }
             });
 
-        Assert.ThrowsAsync<JourneyDeletionNotAllowedException>(() =>
+        var error = Assert.ThrowsAsync<JourneyDeletionNotAllowedException>(() =>
             m_fixture.Service.BulkDeleteJourneysAsync(
                 new BulkDeleteJourneysRequest { JourneyIds = [1, 2] }, CancellationToken.None));
 
+        Assert.That(error!.ProblemType, Is.EqualTo(ProblemTypes.JOURNEY_DELETION_NOT_ALLOWED));
         await VerifyNoBulkWriteAsync();
     }
 

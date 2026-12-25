@@ -27,13 +27,13 @@ GET {{BaseUrl}}/api/countries/{{FranceId}}/places
 Accept: application/json
 
 ### List places for a missing country (404)
-# Expect ProblemDetails with an English title and detail.
+# Expect type urn:personaltravelplan:problem:country-not-found and an English title and detail.
 GET {{BaseUrl}}/api/countries/{{MissingId}}/places
 Accept: application/problem+json
 Accept-Language: en
 
 ### List places with a non-integer country ID (404)
-# Expect a French ProblemDetails response from status code pages.
+# Expect type urn:personaltravelplan:problem:route-not-found and a French title.
 GET {{BaseUrl}}/api/countries/abc/places
 Accept: application/problem+json
 Accept-Language: fr
@@ -59,7 +59,7 @@ GET {{BaseUrl}}/api/journeys?pageSize=100
 Accept: application/json
 
 ### List journeys above the maximum page size (400)
-# Expect a PageSize error with the allowed range, 1 through 100.
+# Expect errors.pageSize[0] with code "out_of_range", params {"min":1,"max":100}, and message.
 GET {{BaseUrl}}/api/journeys?pageSize=101
 Accept: application/problem+json
 Accept-Language: en
@@ -76,7 +76,7 @@ GET {{BaseUrl}}/api/journeys?status=Planning&countryId={{VietnamId}}&currencyId=
 Accept: application/json
 
 ### List with an invalid journey status (400)
-# Expect a French Status error listing Planning, InProgress, and Finished.
+# Expect errors.status[0] with invalid_choice, params.allowedValues, and a French message.
 GET {{BaseUrl}}/api/journeys?status=Unknown
 Accept: application/problem+json
 Accept-Language: fr
@@ -112,36 +112,36 @@ GET {{BaseUrl}}/api/journeys?page=2147483647&pageSize=100
 Accept: application/json
 
 ### List with invalid pagination, status, and sorting options (400)
-# Expect field errors for Page, PageSize, Status, SortBy, and SortDirection.
+# Expect field errors for page, pageSize, status, sortBy, and sortDirection.
 GET {{BaseUrl}}/api/journeys?page=0&pageSize=101&status=Unknown&sortBy=id&sortDirection=up
 Accept: application/problem+json
 
 ### List with reversed filter bounds (400)
-# Expect errors for AmountTo, StartDateTo, and EndDateTo.
+# Expect invalid_filter_range for amountTo, startDateTo, and endDateTo, with params.lowerBoundField.
 GET {{BaseUrl}}/api/journeys?amountFrom=3000&amountTo=1000&startDateFrom=2027-06-10&startDateTo=2027-06-01&endDateFrom=2027-07-10&endDateTo=2027-07-01
 Accept: application/problem+json
 Accept-Language: fr
 
 ### List with amount filters outside the supported precision and scale (400)
-# Expect French errors for AmountFrom and AmountTo, each mentioning 16 integer digits and 2 decimal places.
+# Expect invalid_amount_precision for amountFrom and amountTo, with numeric limits and French messages.
 GET {{BaseUrl}}/api/journeys?amountFrom=-10000000000000000&amountTo=12.345
 Accept: application/problem+json
 Accept-Language: fr
 
 ### List with an invalid date format (400)
-# Expect a French StartDateFrom error from MVC model binding.
+# Expect invalid_value for startDateFrom with a French message from MVC model binding.
 GET {{BaseUrl}}/api/journeys?startDateFrom=not-a-date
 Accept: application/problem+json
 Accept-Language: fr
 
 ### List with an empty page size (400)
-# Expect a French PageSize error from MVC model binding.
+# Expect invalid_value for pageSize with a French message from MVC model binding.
 GET {{BaseUrl}}/api/journeys?pageSize=
 Accept: application/problem+json
 Accept-Language: fr
 
 ### List with empty sorting values (400)
-# Expect French required-field errors for SortBy and SortDirection.
+# Expect required for sortBy and sortDirection with French messages.
 GET {{BaseUrl}}/api/journeys?sortBy=&sortDirection=
 Accept: application/problem+json
 Accept-Language: fr
@@ -152,17 +152,17 @@ GET {{BaseUrl}}/api/journeys/{{JourneyId}}
 Accept: application/json
 
 ### Get a missing journey (404)
-# Expect ProblemDetails with a journey-specific detail.
+# Expect type urn:personaltravelplan:problem:journey-not-found.
 GET {{BaseUrl}}/api/journeys/{{MissingId}}
 Accept: application/problem+json
 
 ### Get a journey with a non-integer ID (404)
-# Expect ProblemDetails from status code pages.
+# Expect type urn:personaltravelplan:problem:route-not-found.
 GET {{BaseUrl}}/api/journeys/abc
 Accept: application/problem+json
 
 ### POST to the journey details URL (405)
-# Expect French ProblemDetails and an Allow header listing GET and PUT.
+# Expect type urn:personaltravelplan:problem:method-not-allowed and an Allow header.
 POST {{BaseUrl}}/api/journeys/{{JourneyId}}
 Accept: application/problem+json
 Accept-Language: fr
@@ -213,7 +213,7 @@ Content-Length: 0
 Accept: application/problem+json
 
 ### Create with JSON null to test the required body (400)
-# Expect French messages in errors[""] and errors["request"].
+# Expect type urn:personaltravelplan:problem:request-body-required and a French detail.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -222,7 +222,7 @@ Accept-Language: fr
 null
 
 ### Create with an unsupported media type (415)
-# Expect ProblemDetails for an unsupported Content-Type.
+# Expect type urn:personaltravelplan:problem:unsupported-media-type.
 POST {{BaseUrl}}/api/journeys
 Content-Type: text/plain
 Accept: application/problem+json
@@ -230,7 +230,7 @@ Accept: application/problem+json
 not-json
 
 ### Create with missing required fields (400)
-# Expect errors for Name, Description, CountryId, and StartDate.
+# Expect required for name, description, countryId, and startDate.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -246,7 +246,7 @@ Accept: application/problem+json
 {"name":
 
 ### Create with an invalid date format (400)
-# Expect a model binding error for $.startDate, localized to French.
+# Expect invalid_value for startDate with a French message.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -273,7 +273,7 @@ Accept: application/problem+json
 }
 
 ### Create with an invalid date range and amount (422)
-# Expect errors for EndDate and Amount in the same French response.
+# Expect invalid_date_order for endDate and invalid_amount_precision for amount, both in French.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -317,7 +317,7 @@ Accept: application/problem+json
 }
 
 ### Create with a duration longer than the date range (422)
-# Expect "Day does not match with Start date and End date." for DurationDays.
+# Expect duration_exceeds_date_range for durationDays with params.max.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -333,7 +333,7 @@ Accept: application/problem+json
 }
 
 ### Create with inconsistent days and nights (422)
-# Expect "Value is invalid." for both duration fields.
+# Expect duration_difference_exceeded for both duration fields with params.maxDifference.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -348,7 +348,7 @@ Accept: application/problem+json
 }
 
 ### Create with missing country and currency references (422)
-# Expect CountryId and CurrencyId errors in the same response.
+# Expect reference_not_found for countryId and currencyId in the same response.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -362,7 +362,7 @@ Accept: application/problem+json
 }
 
 ### Create with a place from another country (422)
-# Paris belongs to France. Expect an error for PlaceIds when the country is Vietnam.
+# Paris belongs to France. Expect invalid_places_for_country for placeIds.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -376,7 +376,7 @@ Accept: application/problem+json
 }
 
 ### Create with a missing place (422)
-# Expect an error for PlaceIds when a Place ID does not exist.
+# Expect invalid_places_for_country for placeIds when a place does not exist.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -416,6 +416,7 @@ Accept: application/json
 }
 
 ### Retry the update with the old version (409)
+# Expect type urn:personaltravelplan:problem:journey-version-conflict.
 # Run after the successful PUT without rerunning the named read. The saved name should stay unchanged.
 PUT {{createJourney.response.headers.Location}}
 Content-Type: application/json
@@ -451,7 +452,7 @@ GET {{createJourney.response.headers.Location}}
 Accept: application/json
 
 ### Update with Base64 of the wrong length (400)
-# QQ== is valid Base64 but decodes to one byte.
+# QQ== decodes to one byte. Expect invalid_byte_length for version with params.expectedBytes.
 PUT {{createJourney.response.headers.Location}}
 Content-Type: application/json
 Accept: application/problem+json
@@ -467,6 +468,7 @@ Accept-Language: fr
 }
 
 ### Update with invalid Base64 (400)
+# Expect invalid_value for version.
 PUT {{createJourney.response.headers.Location}}
 Content-Type: application/json
 Accept: application/problem+json
@@ -519,7 +521,7 @@ Content-Type: application/json
 }
 
 ### Reject deletion of the InProgress journey (409)
-# Run createInProgressForDelete first. Expect a French ProblemDetails title.
+# Run createInProgressForDelete first. Expect type urn:personaltravelplan:problem:journey-deletion-not-allowed.
 DELETE {{createInProgressForDelete.response.headers.Location}}
 Accept: application/problem+json
 Accept-Language: fr
@@ -577,6 +579,7 @@ GET {{createBulkDeleteFirst.response.headers.Location}}
 Accept: application/json
 
 ### Reject an empty selection (400)
+# Expect invalid_bulk_delete_ids for journeyIds, with params.minItems and params.minId.
 POST {{BaseUrl}}/api/journeys/bulk-delete
 Content-Type: application/json
 Accept: application/problem+json

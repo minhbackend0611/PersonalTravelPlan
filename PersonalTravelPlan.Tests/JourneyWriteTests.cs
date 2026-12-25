@@ -2,6 +2,7 @@ using NSubstitute;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
 using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Validation;
 using PersonalTravelPlan.Data.Entities;
 using PersonalTravelPlan.Data.Enums;
 using NUnit.Framework;
@@ -32,12 +33,18 @@ public sealed class JourneyWriteTests {
         await m_fixture.UnitOfWork.Received(1).SaveChangesAsync(CancellationToken.None);
     }
 
-    [TestCase(0, 1, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.DurationMustBePositive))]
-    [TestCase(1, 0, nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.DurationMustBePositive))]
-    [TestCase(3, 1, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.InvalidDayNightDifference))]
-    [TestCase(4, 3, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.DurationDayOutsideDateRange))]
-    [TestCase(3, 4, nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.DurationNightOutsideDateRange))]
-    public async Task CreateRejectsInvalidDuration(int days, int nights, string field, string expectedKey) {
+    [TestCase(0, 1, nameof(JourneyWriteRequest.DurationDays), FieldErrorCodes.DURATION_NOT_POSITIVE,
+        nameof(ApiMessages.DurationMustBePositive), "exclusiveMin", 0)]
+    [TestCase(1, 0, nameof(JourneyWriteRequest.DurationNights), FieldErrorCodes.DURATION_NOT_POSITIVE,
+        nameof(ApiMessages.DurationMustBePositive), "exclusiveMin", 0)]
+    [TestCase(3, 1, nameof(JourneyWriteRequest.DurationDays), FieldErrorCodes.DURATION_DIFFERENCE_EXCEEDED,
+        nameof(ApiMessages.InvalidDayNightDifference), "maxDifference", 1)]
+    [TestCase(4, 3, nameof(JourneyWriteRequest.DurationDays), FieldErrorCodes.DURATION_EXCEEDS_DATE_RANGE,
+        nameof(ApiMessages.DurationDayOutsideDateRange), "max", 3)]
+    [TestCase(3, 4, nameof(JourneyWriteRequest.DurationNights), FieldErrorCodes.DURATION_EXCEEDS_DATE_RANGE,
+        nameof(ApiMessages.DurationNightOutsideDateRange), "max", 3)]
+    public async Task CreateRejectsInvalidDuration(
+        int days, int nights, string field, string expectedCode, string expectedKey, string parameter, int expectedValue) {
         var request = new CreateJourneyRequest {
             Name = "Weekend",
             Description = "First trip",
@@ -51,7 +58,11 @@ public sealed class JourneyWriteTests {
         var error = Assert.ThrowsAsync<JourneyValidationException>(() =>
             m_fixture.Service.CreateJourneyAsync(request, CancellationToken.None));
 
-        Assert.That(error!.Errors[field], Is.EqualTo(expectedKey));
+        Assert.That(error!.ProblemType, Is.EqualTo(ProblemTypes.VALIDATION_FAILED));
+        var fieldError = error.Errors[field];
+        Assert.That(fieldError.Code, Is.EqualTo(expectedCode));
+        Assert.That(fieldError.MessageKey, Is.EqualTo(expectedKey));
+        Assert.That(fieldError.Params[parameter], Is.EqualTo(expectedValue));
         m_fixture.Journeys.DidNotReceive().Add(Arg.Any<Journey>());
         await m_fixture.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
@@ -90,9 +101,10 @@ public sealed class JourneyWriteTests {
             Version = [1, 0, 0, 0, 0, 0, 0, 0]
         };
 
-        Assert.ThrowsAsync<JourneyVersionMismatchException>(() =>
+        var error = Assert.ThrowsAsync<JourneyVersionMismatchException>(() =>
             m_fixture.Service.UpdateJourneyAsync(1, request, CancellationToken.None));
 
+        Assert.That(error!.ProblemType, Is.EqualTo(ProblemTypes.JOURNEY_VERSION_CONFLICT));
         Assert.That(journey.Name, Is.EqualTo("Original"));
         await m_fixture.UnitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }

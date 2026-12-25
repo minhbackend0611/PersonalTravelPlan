@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Localization;
+using PersonalTravelPlan.Business.Exceptions;
 using PersonalTravelPlan.Business.Localization;
 
 namespace PersonalTravelPlan.Api.ExceptionHandling;
@@ -24,6 +25,7 @@ public sealed class UnexpectedExceptionHandler : ExceptionHandler<Exception> {
 
         var result = Results.Problem(
             statusCode: StatusCodes.Status500InternalServerError,
+            type: ProblemTypes.INTERNAL_SERVER_ERROR,
             title: m_messages[nameof(ApiMessages.InternalServerError)],
             detail: m_messages[nameof(ApiMessages.UnexpectedError)],
             extensions: new Dictionary<string, object?> {

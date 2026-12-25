@@ -7,6 +7,7 @@ public sealed class JourneyNotFoundException : BusinessException {
     public JourneyNotFoundException(int journeyId)
         : base(
             HttpStatusCode.NotFound,
+            ProblemTypes.JOURNEY_NOT_FOUND,
             nameof(ApiMessages.NotFound),
             $"Journey {journeyId} was not found.",
             detailKey: nameof(ApiMessages.JourneyNotFound)) {

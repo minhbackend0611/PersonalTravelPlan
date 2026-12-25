@@ -6,15 +6,15 @@ namespace PersonalTravelPlan.Business.Exceptions;
 public abstract class BusinessException : Exception {
     protected BusinessException(
         HttpStatusCode statusCode,
-        string titleKey,
+        string title,
         string message,
-        string? detailKey = null,
+        string? detail = null,
         IReadOnlyDictionary<string, string>? errors = null,
         Exception? innerException = null)
         : base(message, innerException) {
         StatusCode = statusCode;
-        TitleKey = titleKey;
-        DetailKey = detailKey;
+        Title = title;
+        Detail = detail;
         Errors = errors is null
             ? ReadOnlyDictionary<string, string>.Empty
             : new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(errors));
@@ -24,11 +24,11 @@ public abstract class BusinessException : Exception {
         get;
     }
 
-    public string TitleKey {
+    public string Title {
         get;
     }
 
-    public string? DetailKey {
+    public string? Detail {
         get;
     }
 

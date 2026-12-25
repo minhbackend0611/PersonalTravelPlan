@@ -1,6 +1,6 @@
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 using PersonalTravelPlan.Data.Abstractions;
 using PersonalTravelPlan.Data.Entities;
 using PersonalTravelPlan.Data.Enums;
@@ -24,7 +24,7 @@ public sealed class JourneyWriteValidator {
         DateOnly startDate = request.StartDate!.Value;
 
         if (!JourneyValidationRules.TryResolveEnum(request.Status, out JourneyStatus status)) {
-            errors.Add(nameof(request.Status), nameof(ApiMessages.InvalidJourneyStatus));
+            errors.Add(nameof(request.Status), JourneyValidationRules.InvalidStatusMessage);
         }
 
         var (days, nights) = ResolveDuration(
@@ -35,7 +35,7 @@ public sealed class JourneyWriteValidator {
             errors);
 
         if (request.Amount is decimal amount && !JourneyValidationRules.IsValidAmount(amount)) {
-            errors.Add(nameof(request.Amount), nameof(ApiMessages.InvalidAmount));
+            errors.Add(nameof(request.Amount), JourneyValidationRules.InvalidAmountMessage);
         }
 
         if (errors.Count > 0) {
@@ -78,7 +78,7 @@ public sealed class JourneyWriteValidator {
             .CountryExistsAsync(countryId, cancellationToken);
 
         if (!countryExists) {
-            errors.Add(nameof(JourneyWriteRequest.CountryId), nameof(ApiMessages.CountryNotFound));
+            errors.Add(nameof(JourneyWriteRequest.CountryId), ErrorMessages.COUNTRY_NOT_FOUND);
         }
 
         if (currencyId.HasValue) {
@@ -88,7 +88,7 @@ public sealed class JourneyWriteValidator {
                     cancellationToken);
 
             if (!currencyExists) {
-                errors.Add(nameof(JourneyWriteRequest.CurrencyId), nameof(ApiMessages.CurrencyNotFound));
+                errors.Add(nameof(JourneyWriteRequest.CurrencyId), ErrorMessages.CURRENCY_NOT_FOUND);
             }
         }
 
@@ -100,7 +100,7 @@ public sealed class JourneyWriteValidator {
                     cancellationToken);
 
             if (count != placeIds.Length) {
-                errors.Add(nameof(JourneyWriteRequest.PlaceIds), nameof(ApiMessages.InvalidJourneyPlaces));
+                errors.Add(nameof(JourneyWriteRequest.PlaceIds), ErrorMessages.INVALID_JOURNEY_PLACES);
             }
         }
     }
@@ -114,7 +114,7 @@ public sealed class JourneyWriteValidator {
         int? dateDifference = endDate?.DayNumber - startDate.DayNumber;
 
         if (dateDifference <= 0) {
-            errors.Add(nameof(JourneyWriteRequest.EndDate), nameof(ApiMessages.InvalidDateRange));
+            errors.Add(nameof(JourneyWriteRequest.EndDate), ErrorMessages.INVALID_DATE_RANGE);
             dateDifference = null;
         }
 
@@ -126,22 +126,22 @@ public sealed class JourneyWriteValidator {
 
         int? maximumDuration = dateDifference + 1;
 
-        AddDurationError(days, nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.DurationDayOutsideDateRange));
-        AddDurationError(nights, nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.DurationNightOutsideDateRange));
+        AddDurationError(days, nameof(JourneyWriteRequest.DurationDays), ErrorMessages.DURATION_DAY_OUTSIDE_DATE_RANGE);
+        AddDurationError(nights, nameof(JourneyWriteRequest.DurationNights), ErrorMessages.DURATION_NIGHT_OUTSIDE_DATE_RANGE);
 
         if (days is > 0 && nights is > 0
             && Math.Abs((long)days.Value - nights.Value) > JourneyLimits.MAX_DAY_NIGHT_DIFFERENCE) {
-            errors.TryAdd(nameof(JourneyWriteRequest.DurationDays), nameof(ApiMessages.InvalidDayNightDifference));
-            errors.TryAdd(nameof(JourneyWriteRequest.DurationNights), nameof(ApiMessages.InvalidDayNightDifference));
+            errors.TryAdd(nameof(JourneyWriteRequest.DurationDays), ErrorMessages.INVALID_DAY_NIGHT_DIFFERENCE);
+            errors.TryAdd(nameof(JourneyWriteRequest.DurationNights), ErrorMessages.INVALID_DAY_NIGHT_DIFFERENCE);
         }
 
         return (days, nights);
 
         void AddDurationError(int? value, string field, string dateRangeError) {
             if (value is null) {
-                errors.Add(field, nameof(ApiMessages.IncompleteDuration));
+                errors.Add(field, ErrorMessages.INCOMPLETE_DURATION);
             } else if (value <= 0) {
-                errors.Add(field, nameof(ApiMessages.DurationMustBePositive));
+                errors.Add(field, ErrorMessages.DURATION_MUST_BE_POSITIVE);
             } else if (value > maximumDuration) {
                 errors.Add(field, dateRangeError);
             }

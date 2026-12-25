@@ -11,18 +11,4 @@
     <ProjectReference Include="..\PersonalTravelPlan.Data\PersonalTravelPlan.Data.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Update="Localization/ApiMessages.resx">
-      <StronglyTypedLanguage>C#</StronglyTypedLanguage>
-      <StronglyTypedNamespace>PersonalTravelPlan.Business.Localization</StronglyTypedNamespace>
-      <StronglyTypedClassName>ApiMessages</StronglyTypedClassName>
-      <PublicClass>true</PublicClass>
-    </EmbeddedResource>
-  </ItemGroup>
-
-  <Target Name="GenerateApiMessagesForDesignTimeBuild"
-          BeforeTargets="CoreCompile"
-          DependsOnTargets="PrepareResources"
-          Condition="'$(DesignTimeBuild)' == 'true'" />
-
 </Project>

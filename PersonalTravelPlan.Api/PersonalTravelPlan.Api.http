@@ -2,6 +2,8 @@
 @JourneyId = 1
 @MissingId = 2147483647
 
+# Accept-Language headers in these requests verify that API error messages stay in English.
+
 # IDs from SeedReferenceData.
 @VietnamId = 1
 @FranceId = 3
@@ -33,7 +35,7 @@ Accept: application/problem+json
 Accept-Language: en
 
 ### List places with a non-integer country ID (404)
-# Expect a French ProblemDetails response from status code pages.
+# Expect an English ProblemDetails response from status code pages.
 GET {{BaseUrl}}/api/countries/abc/places
 Accept: application/problem+json
 Accept-Language: fr
@@ -76,7 +78,7 @@ GET {{BaseUrl}}/api/journeys?status=Planning&countryId={{VietnamId}}&currencyId=
 Accept: application/json
 
 ### List with an invalid journey status (400)
-# Expect a French Status error listing Planning, InProgress, and Finished.
+# Expect an English Status error listing Planning, InProgress, and Finished.
 GET {{BaseUrl}}/api/journeys?status=Unknown
 Accept: application/problem+json
 Accept-Language: fr
@@ -123,25 +125,25 @@ Accept: application/problem+json
 Accept-Language: fr
 
 ### List with amount filters outside the supported precision and scale (400)
-# Expect French errors for AmountFrom and AmountTo, each mentioning 16 integer digits and 2 decimal places.
+# Expect English errors for AmountFrom and AmountTo, each mentioning 16 integer digits and 2 decimal places.
 GET {{BaseUrl}}/api/journeys?amountFrom=-10000000000000000&amountTo=12.345
 Accept: application/problem+json
 Accept-Language: fr
 
 ### List with an invalid date format (400)
-# Expect a French StartDateFrom error from MVC model binding.
+# Expect an English StartDateFrom error from MVC model binding.
 GET {{BaseUrl}}/api/journeys?startDateFrom=not-a-date
 Accept: application/problem+json
 Accept-Language: fr
 
 ### List with an empty page size (400)
-# Expect a French PageSize error from MVC model binding.
+# Expect an English PageSize error from MVC model binding.
 GET {{BaseUrl}}/api/journeys?pageSize=
 Accept: application/problem+json
 Accept-Language: fr
 
 ### List with empty sorting values (400)
-# Expect French required-field errors for SortBy and SortDirection.
+# Expect English required-field errors for SortBy and SortDirection.
 GET {{BaseUrl}}/api/journeys?sortBy=&sortDirection=
 Accept: application/problem+json
 Accept-Language: fr
@@ -162,7 +164,7 @@ GET {{BaseUrl}}/api/journeys/abc
 Accept: application/problem+json
 
 ### POST to the journey details URL (405)
-# Expect French ProblemDetails and an Allow header listing GET and PUT.
+# Expect English ProblemDetails and an Allow header for the supported methods.
 POST {{BaseUrl}}/api/journeys/{{JourneyId}}
 Accept: application/problem+json
 Accept-Language: fr
@@ -213,7 +215,7 @@ Content-Length: 0
 Accept: application/problem+json
 
 ### Create with JSON null to test the required body (400)
-# Expect French messages in errors[""] and errors["request"].
+# Expect English messages in errors[""] and errors["request"].
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -246,7 +248,7 @@ Accept: application/problem+json
 {"name":
 
 ### Create with an invalid date format (400)
-# Expect a model binding error for $.startDate, localized to French.
+# Expect a model binding error for $.startDate, with an English message.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -273,7 +275,7 @@ Accept: application/problem+json
 }
 
 ### Create with an invalid date range and amount (422)
-# Expect errors for EndDate and Amount in the same French response.
+# Expect errors for EndDate and Amount in the same response.
 POST {{BaseUrl}}/api/journeys
 Content-Type: application/json
 Accept: application/problem+json
@@ -519,7 +521,7 @@ Content-Type: application/json
 }
 
 ### Reject deletion of the InProgress journey (409)
-# Run createInProgressForDelete first. Expect a French ProblemDetails title.
+# Run createInProgressForDelete first. Expect an English ProblemDetails title.
 DELETE {{createInProgressForDelete.response.headers.Location}}
 Accept: application/problem+json
 Accept-Language: fr

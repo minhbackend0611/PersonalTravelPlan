@@ -1,7 +1,7 @@
 using NSubstitute;
 using PersonalTravelPlan.Business.DTOs;
 using PersonalTravelPlan.Business.Exceptions;
-using PersonalTravelPlan.Business.Localization;
+using PersonalTravelPlan.Business.Errors;
 using PersonalTravelPlan.Data.Enums;
 using PersonalTravelPlan.Data.Queries;
 using NUnit.Framework;
@@ -73,7 +73,7 @@ public sealed class JourneyListTests {
         var error = Assert.ThrowsAsync<JourneyListQueryException>(() =>
             m_fixture.Service.GetJourneysAsync(request, CancellationToken.None));
 
-        Assert.That(error!.Errors[nameof(request.AmountTo)], Is.EqualTo(nameof(ApiMessages.InvalidFilterRange)));
+        Assert.That(error!.Errors[nameof(request.AmountTo)], Is.EqualTo(ErrorMessages.INVALID_FILTER_RANGE));
         await m_fixture.Journeys.DidNotReceive().GetPageAsync(
             Arg.Any<JourneyListCriteria>(), Arg.Any<CancellationToken>());
     }
